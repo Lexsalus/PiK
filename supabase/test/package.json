@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@electric-sql/pglite": "^0.4.6",
+    "xlsx": "^0.18.5"
+  }
+}

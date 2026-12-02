@@ -349,7 +349,7 @@ Object.assign(TAB_TIPS,{klient:'Dane klienta, PESEL (maskowany), kontakt.',etapy
 const shownPesel=new Set();
 function tabAllowed(c,t){
   const f=caseFlags(c);
-  return {klient:can('client'),finanse:f.finance&&(isAdmin()||can('initial_fee')||can('attorney_fee')),terminy:can('deadlines'),etapy:f.actions,dokumenty:f.docs,zespol:true,analiza:f.actions,historia:true}[t];
+  return {klient:can('client'),finanse:f.finance&&(isAdmin()||can('initial_fee')||can('attorney_fee')),terminy:can('deadlines'),etapy:f.actions,dokumenty:f.docs,zespol:true,analiza:f.actions,historia:true}[t]??!!TAB_EXT[t]?.(c,f);
 }
 ROUTES.sprawa=(id,tab)=>{
   const c=CASE(id);
@@ -367,7 +367,7 @@ ROUTES.sprawa=(id,tab)=>{
   <div id="ctab">${CTAB[tab](c)}</div>`;
 };
 ROUTES.sprawa.after=(id,tab)=>{if((tab||'')==='analiza')loadCalcs(CASE(id))};
-const CTAB={};
+const CTAB={},TAB_EXT={};   // TAB_EXT[t](c,flags) — dostęp do zakładek dodanych przez moduły
 CTAB.klient=c=>{
   const k=CLIENT(c.clientId),f=caseFlags(c),showFee=isAdmin()||(f.finance&&can('initial_fee')),showSF=isAdmin()||(f.finance&&can('success_fee'));
   const nd=DB.deadlines.filter(d=>d.caseId===c.id&&d.status!=='done'&&!d.deleted).sort((a,b)=>a.final.localeCompare(b.final))[0],s=nd&&dlStatus(nd);
@@ -396,12 +396,13 @@ CTAB.historia=c=>`<div class="card"><h3>Historia działań <span class="mut smal
 
 /* --- Lista kontrolna etapu: punkty odklikiwane ręcznie, punkty „auto” zaznacza system (pół-automatycznie).
    Proces idzie dalej jak dotąd: zatwierdzenie etapu otwiera następny; lista kontrolna nie blokuje zatwierdzenia. --- */
-const AUTO_CHK={dokument:'dodany dokument w etapie',wpis:'wpis w etapie',wplata:'wpłata w sprawie',termin:'termin w sprawie'};
+const AUTO_CHK={dokument:'dodany dokument w etapie',wpis:'wpis w etapie',wplata:'wpłata w sprawie',termin:'termin w sprawie'},AUTO_EXT={};
 function autoMet(c,st,a){
   if(a==='dokument')return DB.documents.some(d=>d.stage===st.id&&!d.deleted);
   if(a==='wpis')return DB.entries.some(e=>e.stage===st.id&&!e.deleted);
   if(a==='wplata')return DB.payments.some(p=>p.caseId===c.id);
   if(a==='termin')return DB.deadlines.some(d=>d.caseId===c.id);
+  if(AUTO_EXT[a])return !!AUTO_EXT[a](c,st);   // punkty z modułów (np. wniosek o dofinansowanie)
   return false;
 }
 function stageChecklist(c,st,f,canApprove){
@@ -414,8 +415,8 @@ function stageChecklist(c,st,f,canApprove){
 function stageCheck(id,i,on){actSafe(async()=>chk(await sb.rpc('stage_check',{p_stage:id,p_idx:i,p_done:on})))}
 /* lista kontrolna jako tekst: jeden punkt w linii, „[dokument] …” = punkt automatyczny */
 const chkToText=L=>(L||[]).map(x=>(x.auto?`[${x.auto}] `:'')+x.t).join('\n');
-const chkFromText=(t,old)=>String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^\[(dokument|wpis|wplata|termin)\]\s*(.+)$/);const it=m?{t:m[2].slice(0,300),auto:m[1]}:{t:l.slice(0,300)};const o=(old||[]).find(x=>x.t===it.t);return o?{...o,...it}:it});
-const CHK_HINT='Jeden punkt w linii. Na początku linii możesz dodać <code>[dokument]</code>, <code>[wpis]</code>, <code>[wplata]</code> albo <code>[termin]</code> — wtedy punkt zaznaczy się sam, gdy w etapie pojawi się dokument / wpis albo w sprawie wpłata / termin.';
+const chkFromText=(t,old)=>String(t).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m0=l.match(/^\[([a-z]+)\]\s*(.+)$/),m=m0&&AUTO_CHK[m0[1]]?m0:null;const it=m?{t:m[2].slice(0,300),auto:m[1]}:{t:l.slice(0,300)};const o=(old||[]).find(x=>x.t===it.t);return o?{...o,...it}:it});
+const CHK_HINT='Jeden punkt w linii. Na początku linii możesz dodać <code>[dokument]</code>, <code>[wpis]</code>, <code>[wplata]</code>, <code>[termin]</code>, a w sprawach dotacyjnych także <code>[kontrola]</code> (kontrola formalna wniosku bez błędów) i <code>[przeglad]</code> (przegląd wniosku zakończony) — wtedy punkt zaznaczy się sam.';
 function stageEditModal(id){const st=DB.stages.find(x=>x.id===id);
   modal(`Etap ${st.order} w sprawie ${CASE(st.caseId).number}`,`<div class="form"><label class="full">Nazwa etapu<input class="f" name="n" value="${esc(st.name)}" required></label>
     <label class="full">Lista kontrolna<textarea class="f" name="l" rows="7">${esc(chkToText(st.checklist))}</textarea></label></div><p class="hint">${CHK_HINT} Zmiana dotyczy tylko tej sprawy; wzór procesu zmieniasz w Ustawienia → Procesy spraw.</p>`,

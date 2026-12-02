@@ -128,14 +128,23 @@ function auto(c){
     kwota:main&&Number.isFinite(+main.value)?Math.round(+main.value).toLocaleString('pl-PL'):'',adresat:'',przedmiot:c?CAT(c.category).name:''};
 }
 const fill=(tr,v)=>String(tr).replace(/\{\{\s*([\w.]+)\s*\}\}/g,(m,k)=>String(v[k]??'').trim()||'…………………');
-/* treść → akapity: {al, title, runs:[{t,b}]} */
+/* treść → akapity: {al, title, runs:[{t,b}]} albo tabele {table, rows:[{h, cells:[runs]}]}
+   Tabela: kolejne linie zaczynające się od „|” („|!” = wiersz nagłówka), komórki rozdziela „|”. */
+const runsOf=(l,bold)=>l.split(/\*\*(.+?)\*\*/).map((t,i)=>({t,b:bold||i%2===1})).filter(r=>r.t);
 function blocks(txt){
-  return String(txt).replace(/\r/g,'').split('\n').map(l=>{let al='left',title=false;
-    if(l.startsWith('# ')){al='center';title=true;l=l.slice(2)}else if(l.startsWith('>> ')||l==='>>'){al='right';l=l.slice(3)}else if(l.length>90)al='both';
-    const runs=l.split(/\*\*(.+?)\*\*/).map((t,i)=>({t,b:title||i%2===1})).filter(r=>r.t);return{al,title,runs}});
+  const out=[];
+  String(txt).replace(/\r/g,'').split('\n').forEach(l=>{
+    if(l.startsWith('|')){const h=l.startsWith('|!'),cells=l.slice(h?2:1).replace(/\|\s*$/,'').split('|').map(c=>runsOf(c.trim(),h));
+      const last=out[out.length-1];if(last?.table)last.rows.push({h,cells});else out.push({table:true,rows:[{h,cells}]});return}
+    let al='left',title=false;
+    if(l.startsWith('# ')){al='center';title=true;l=l.slice(2)}else if(l.startsWith('## ')){title='sub';l=l.slice(3)}else if(l.startsWith('>> ')||l==='>>'){al='right';l=l.slice(3)}else if(l.length>90)al='both';
+    out.push({al,title,runs:runsOf(l,!!title)})});
+  return out;
 }
 const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-function toHtml(txt){return blocks(txt).map(p=>`<p style="text-align:${p.al==='both'?'justify':p.al};${p.title?'font-size:14pt;margin:18px 0 12px;':''}">${p.runs.map(r=>r.b?`<b>${xe(r.t)}</b>`:xe(r.t)).join('')||'&nbsp;'}</p>`).join('')}
+const runsHtml=R=>R.map(r=>r.b?`<b>${xe(r.t)}</b>`:xe(r.t)).join('');
+function toHtml(txt){return blocks(txt).map(p=>p.table?`<table style="width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:10pt">${p.rows.map(r=>`<tr>${r.cells.map(c=>`<td style="border:1px solid #444;padding:3px 5px;vertical-align:top;${r.h?'background:#eee;':''}">${runsHtml(c)||'&nbsp;'}</td>`).join('')}</tr>`).join('')}</table>`
+  :`<p style="text-align:${p.al==='both'?'justify':p.al};${p.title===true?'font-size:14pt;margin:18px 0 12px;':p.title==='sub'?'font-size:12pt;margin:14px 0 6px;':''}">${runsHtml(p.runs)||'&nbsp;'}</p>`).join('')}
 /* --- DOCX: minimalny pakiet OOXML w archiwum ZIP (bez kompresji) --- */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
@@ -151,7 +160,10 @@ function zip(files,type){
 }
 function docx(txt){
   const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-  const body=blocks(txt).map(p=>`<w:p><w:pPr><w:jc w:val="${p.al}"/>${p.title?'<w:spacing w:before="240" w:after="240"/>':''}</w:pPr>${p.runs.map(r=>`<w:r>${r.b||p.title?`<w:rPr>${r.b?'<w:b/>':''}${p.title?'<w:sz w:val="28"/>':''}</w:rPr>`:''}<w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`).join('')}</w:p>`).join('');
+  const wr=(R,sz)=>R.map(r=>`<w:r>${r.b||sz?`<w:rPr>${r.b?'<w:b/>':''}${sz?`<w:sz w:val="${sz}"/>`:''}</w:rPr>`:''}<w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`).join('');
+  const B='<w:top w:val="single" w:sz="4" w:color="444444"/><w:left w:val="single" w:sz="4" w:color="444444"/><w:bottom w:val="single" w:sz="4" w:color="444444"/><w:right w:val="single" w:sz="4" w:color="444444"/><w:insideH w:val="single" w:sz="4" w:color="444444"/><w:insideV w:val="single" w:sz="4" w:color="444444"/>';
+  const body=blocks(txt).map(p=>p.table?`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${B}</w:tblBorders><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr>${p.rows.map(r=>`<w:tr>${r.cells.map(c=>`<w:tc><w:tcPr>${r.h?'<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>':''}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${wr(c,20)}</w:p></w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`
+    :`<w:p><w:pPr><w:jc w:val="${p.al}"/>${p.title===true?'<w:spacing w:before="240" w:after="240"/>':p.title==='sub'?'<w:spacing w:before="200" w:after="80"/>':''}</w:pPr>${wr(p.runs,p.title===true?28:p.title==='sub'?24:0)}</w:p>`).join('');
   return zip([
     {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
@@ -223,5 +235,5 @@ window.pismaSaveT=()=>{const t={id:edId,nazwa:$('#ptN').value.trim()||'Bez nazwy
 window.pismaNew=()=>{const id='w'+Date.now().toString(36);edId=id;saveP('pisma',[...S.wlasne,{id,nazwa:'Nowe pismo',kategorie:[],tresc:'>> {{miejscowosc}}, {{data}}\n\n# TYTUŁ PISMA\n\nTreść…\n\n>> {{pelnomocnik}}'}],'Dodano szablon')};
 window.pismaDel=id=>{if(!confirm(DOM.some(d=>d.id===id)?'Przywrócić wbudowaną treść szablonu?':'Usunąć szablon?'))return;saveP('pisma',S.wlasne.filter(x=>x.id!==id),'Zapisano')};
 window.pismaHide=(id,h)=>{const o=S.wlasne.find(x=>x.id===id);saveP('pisma',[...S.wlasne.filter(x=>x.id!==id),{...(o||{id}),ukryty:h||undefined}],h?'Szablon wyłączony':'Szablon włączony')};
-window.PISMA={docx,toHtml,fill,keys,szablony,loadSettings,DOM};
+window.PISMA={docx,toHtml,fill,keys,szablony,loadSettings,DOM,dl,printHtml,xe};
 })();

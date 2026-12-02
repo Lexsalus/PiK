@@ -2,6 +2,9 @@
 
 Format: [SemVer](https://semver.org/lang/pl/) — `MAJOR.MINOR.PATCH`. Każda wysyłka (push) = podbicie wersji.
 
+## [1.43.0] — 2026-12-02
+- Sprawy dotacyjne: zakładka Wniosek — budżet z przeliczeniem EUR po kursie NBP (z numerem tabeli), kontrola formalna (limity naboru, wkład własny, art. 19a), przegląd okiem oceniającego, wzory urzędowe oferty i sprawozdania (DOCX), punkty listy kontrolnej zaznaczane automatycznie; migracja 020
+
 ## [1.42.0] — 2026-12-02
 - Dotacje: drogi ustawowe dla organizacji i grup (mały grant art. 19a w brzmieniu od 1.09.2026, inicjatywa lokalna, art. 12, konkurs), warunki źródeł „spełnia / nie spełnia / do potwierdzenia” z cytatem z regulaminu, kwota i czas realizacji w formularzu klienta
 

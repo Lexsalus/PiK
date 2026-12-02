@@ -242,7 +242,7 @@ R(Number.isInteger((await db.query('select public.run_deadline_reminders() n')).
 // --- 007: naprawa kodowania (symulacja zepsutych etykiet i funkcji)
 {await db.exec(`update public.notification_rules set label='Zakonczenie sprawy' where event_type='case.closed'`);
  await db.exec(fs.readFileSync(new URL('../migrations/007_naprawa_kodowania.sql', import.meta.url),'utf8'));
- for(const m of ['008_audyt_bezpieczenstwa.sql','009_uprawnienia_akcje.sql','010_prawo_konta_limity.sql','011_pisma.sql','012_dotacje.sql','013_przelacznik_2fa.sql','014_procesy_spraw.sql','015_powiadomienie_publikacja.sql','016_log_publikacji.sql','017_powiadomienie_cykl.sql','018_powiadomienie_opublikowano.sql','019_prawo_odpornosc.sql'])await db.exec(fs.readFileSync(new URL('../migrations/'+m, import.meta.url),'utf8'));  // późniejsze migracje ponownie (007 nadpisuje funkcje)
+ for(const m of ['008_audyt_bezpieczenstwa.sql','009_uprawnienia_akcje.sql','010_prawo_konta_limity.sql','011_pisma.sql','012_dotacje.sql','013_przelacznik_2fa.sql','014_procesy_spraw.sql','015_powiadomienie_publikacja.sql','016_log_publikacji.sql','017_powiadomienie_cykl.sql','018_powiadomienie_opublikowano.sql','019_prawo_odpornosc.sql','020_wniosek_dotacji.sql'])await db.exec(fs.readFileSync(new URL('../migrations/'+m, import.meta.url),'utf8'));  // późniejsze migracje ponownie (007 nadpisuje funkcje)
  R((await db.query(`select label from public.notification_rules where event_type='case.closed'`)).rows[0].label==='Zakończenie sprawy','007: etykiety reguł powiadomień z polskimi znakami');
  R((await db.query(`select position('spełniony' in prosrc)>0 ok from pg_proc where proname='fee_event'`)).rows[0].ok,'007: app.fee_event porównuje „spełniony” poprawnie');
  R((await db.query(`select position('Zbliża się termin' in prosrc)>0 ok from pg_proc where proname='run_deadline_reminders'`)).rows[0].ok&&(await db.query(`select position('Europe/Warsaw' in prosrc)>0 ok from pg_proc where proname='run_deadline_reminders'`)).rows[0].ok,'007: przypomnienia zostają w wersji z 006 (czas polski)');}
@@ -384,4 +384,11 @@ const n=(await db.query(`select recipient_id,title,body,link from public.notific
 R(n.length===1&&n[0].recipient_id===U.anna&&n[0].title==='Opublikowano: Dotacje'&&/Opublikował\(a\): .+\nDodano: Grant X/.test(n[0].body)&&n[0].link==='#/logi/publikacje','018: „Opublikowano” — pozostali Administratorzy, z osobą i opisem zmian (bez autora)');
 await db.query(`select set_config('request.jwt.claim.sub','',false), set_config('request.jwt.claims','{}',false)`);
 await db.query(`alter table public.profiles disable trigger user`); await db.query(`update public.profiles set role=$2 where id=$1`,[U.anna,old]); await db.query(`alter table public.profiles enable trigger user`);
+}
+{ // --- 020: wniosek o dofinansowanie w sprawie
+await as('jan',`select public.grant_app_save($1,$2::jsonb,'test')`,[c1,JSON.stringify({tytul:'Test',koszty:[]})]);
+R((await as('jan',`select data->>'tytul' t from public.grant_apps where case_id=$1`,[c1])).rows[0]?.t==='Test'&&(await db.query(`select 1 from public.case_history where case_id=$1 and text like 'Wniosek o dofinansowanie%'`,[c1])).rows.length>0,'020: członek zespołu zapisuje wniosek (z wpisem w historii sprawy)');
+R(!!await fails('piotr',`select public.grant_app_save($1,'{}'::jsonb)`,[c1])&&(await as('piotr',`select count(*)::int n from public.grant_apps`)).rows[0].n===0,'020: osoba spoza zespołu nie widzi i nie zapisuje wniosku');
+R(!!await fails('jan',`select public.grant_app_save($1,'[1]'::jsonb)`,[c1])&&!!await fails('jan',`insert into public.grant_apps(case_id,data) values($1,'{}')`,[c3]),'020: dane tylko jako obiekt i tylko przez funkcję');
+R((await db.query(`select count(*)::int n from public.process_template_stages where template='dot' and (checklist @> '[{"auto":"kontrola"}]' or checklist @> '[{"auto":"przeglad"}]')`)).rows[0].n===2,'020: proces dotacji — punkty [kontrola] i [przeglad]');
 }
