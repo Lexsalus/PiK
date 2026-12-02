@@ -2,6 +2,9 @@
 
 Format: [SemVer](https://semver.org/lang/pl/) — `MAJOR.MINOR.PATCH`. Każda wysyłka (push) = podbicie wersji.
 
+## [1.44.2] — 2026-12-02
+- Ponowna publikacja strony (chwilowy błąd GitHub Pages przy 1.44.1)
+
 ## [1.44.1] — 2026-12-02
 - Migracje 020 (wniosek o dofinansowanie) i 021 (nabory) wdrożone w bazie; dokumentacja
 
