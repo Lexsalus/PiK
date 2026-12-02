@@ -242,7 +242,7 @@ R(Number.isInteger((await db.query('select public.run_deadline_reminders() n')).
 // --- 007: naprawa kodowania (symulacja zepsutych etykiet i funkcji)
 {await db.exec(`update public.notification_rules set label='Zakonczenie sprawy' where event_type='case.closed'`);
  await db.exec(fs.readFileSync(new URL('../migrations/007_naprawa_kodowania.sql', import.meta.url),'utf8'));
- for(const m of ['008_audyt_bezpieczenstwa.sql','009_uprawnienia_akcje.sql','010_prawo_konta_limity.sql','011_pisma.sql','012_dotacje.sql','013_przelacznik_2fa.sql','014_procesy_spraw.sql','015_powiadomienie_publikacja.sql','016_log_publikacji.sql','017_powiadomienie_cykl.sql','018_powiadomienie_opublikowano.sql','019_prawo_odpornosc.sql','020_wniosek_dotacji.sql','021_nabory.sql'])await db.exec(fs.readFileSync(new URL('../migrations/'+m, import.meta.url),'utf8'));  // późniejsze migracje ponownie (007 nadpisuje funkcje)
+ for(const m of ['008_audyt_bezpieczenstwa.sql','009_uprawnienia_akcje.sql','010_prawo_konta_limity.sql','011_pisma.sql','012_dotacje.sql','013_przelacznik_2fa.sql','014_procesy_spraw.sql','015_powiadomienie_publikacja.sql','016_log_publikacji.sql','017_powiadomienie_cykl.sql','018_powiadomienie_opublikowano.sql','019_prawo_odpornosc.sql','020_wniosek_dotacji.sql','021_nabory.sql','022_poprawki_audytu.sql'])await db.exec(fs.readFileSync(new URL('../migrations/'+m, import.meta.url),'utf8'));  // późniejsze migracje ponownie (007 nadpisuje funkcje)
  R((await db.query(`select label from public.notification_rules where event_type='case.closed'`)).rows[0].label==='Zakończenie sprawy','007: etykiety reguł powiadomień z polskimi znakami');
  R((await db.query(`select position('spełniony' in prosrc)>0 ok from pg_proc where proname='fee_event'`)).rows[0].ok,'007: app.fee_event porównuje „spełniony” poprawnie');
  R((await db.query(`select position('Zbliża się termin' in prosrc)>0 ok from pg_proc where proname='run_deadline_reminders'`)).rows[0].ok&&(await db.query(`select position('Europe/Warsaw' in prosrc)>0 ok from pg_proc where proname='run_deadline_reminders'`)).rows[0].ok,'007: przypomnienia zostają w wersji z 006 (czas polski)');}
@@ -405,4 +405,19 @@ const nt=(await db.query(`select body,link from public.notifications where event
 R(n1>0&&nt.length===n1&&/2 nowe nabory · 1 zmiana terminu/.test(nt[0].body)&&nt[0].link==='#/dotacje/nabory','021: powiadomienie zbiorcze o nowych naborach i zmianach terminów');
 R(nt.length===(await db.query(`select count(*)::int c from public.notifications where event_type='grant.calls'`)).rows[0].c&&n2===n1&&(await db.query(`select count(*)::int c from public.notifications where event_type='grant.calls'`)).rows[0].c===n1,'021: jedno powiadomienie na osobę i dzień');
 R((await db.query(`select app.calls_notify($1::jsonb) n`,[JSON.stringify({...p,data:'2000-01-01'})])).rows[0].n===0,'021: stary plik pomijany');
+}
+{ // --- 022: poprawki po audycie
+await db.query(`alter table auth.users add column if not exists encrypted_password text`);
+await db.query(`update auth.users set encrypted_password='$2a$tymczasowe' where id=$1`,[U.piotr]);
+await db.query(`select set_config('request.jwt.claim.sub','',false), set_config('request.jwt.claims','{}',false)`);
+await db.query(`select public.account_created($1,$2,'Piotr Nowy','app',true)`,[U.piotr,U.admin]);
+R((await as('piotr',`select app.session_ok() ok`)).rows[0].ok===false&&(await as('piotr',`select count(*)::int n from public.cases`)).rows[0].n===0,'022: konto z hasłem tymczasowym nie ma dostępu do danych do czasu zmiany hasła');
+R(!!await fails('piotr',`select public.password_changed()`),'022: password_changed() odmawia, gdy hasło tymczasowe nie zostało zmienione');
+await db.query(`update auth.users set encrypted_password='$2a$nowe' where id=$1`,[U.piotr]);
+await as('piotr',`select public.password_changed()`);
+R((await as('piotr',`select app.session_ok() ok`)).rows[0].ok===true,'022: po faktycznej zmianie hasła flaga zdjęta, sesja ważna');
+await db.query(`select set_config('request.jwt.claim.sub','',false), set_config('request.jwt.claims','{}',false)`);
+await db.query(`alter table public.profiles disable trigger user`); await db.query(`update public.profiles set role='att' where id=$1`,[U.piotr]); await db.query(`alter table public.profiles enable trigger user`);
+R(!!await fails('jan',`select app.calls_notify('{}'::jsonb)`)&&!!await fails('jan',`select app.law_process()`)&&!!await fails('anon',`select app.calls_fetch()`),'022: funkcje automatów (cron) niedostępne dla ról klienta');
+R((await db.query(`select prosrc like '%pg_advisory_xact_lock%' ok from pg_proc where proname='lead_rate_limit'`)).rows[0].ok,'022: limit zgłoszeń z blokadą transakcyjną (bez wyścigu)');
 }

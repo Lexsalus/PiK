@@ -31,10 +31,13 @@ jobs:
           fetch-depth: 2
       - name: Czy synchronizować prawo?
         id: want
+        env:
+          PUSH_COMMITS: ${{ toJson(github.event.commits) }}
         run: |
           if [ "${{ github.event_name }}" != "push" ]; then echo "run=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           # przy wysyłce: tylko gdy zmieniła się lista ustaw lub skrypt, albo danych jeszcze nie ma
-          if [ ! -f prawo/akty.json ] || git diff --name-only HEAD~1 HEAD | grep -qE '^(prawo/obserwowane\.json|tools/prawo_sync\.py)$'; then echo "run=1" >> "$GITHUB_OUTPUT"; else echo "run=0" >> "$GITHUB_OUTPUT"; fi
+          # wszystkie commity z wysyłki (nie tylko ostatni): lista zmienionych plików z danych zdarzenia push
+          if [ ! -f prawo/akty.json ] || [ "$PUSH_COMMITS" = "[]" ] || [ "$PUSH_COMMITS" = "null" ] || printf '%s' "$PUSH_COMMITS" | grep -qE '"(prawo/obserwowane\.json|tools/prawo_sync\.py)"'; then echo "run=1" >> "$GITHUB_OUTPUT"; else echo "run=0" >> "$GITHUB_OUTPUT"; fi
       - name: Synchronizacja z API Sejmu (ELI + procesy legislacyjne)
         if: steps.want.outputs.run == '1'
         continue-on-error: true
@@ -51,7 +54,8 @@ jobs:
           git add prawo
           if git diff --cached --quiet; then echo "bez zmian"; exit 0; fi
           git commit -m "Dane prawne z API Sejmu ($(date -u +%F)) [automat]"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          ok=0; for i in 1 2 3; do if git pull --rebase -q origin main && git push -q origin HEAD:main; then ok=1; break; fi; sleep 5; done
+          if [ "$ok" != 1 ]; then echo "::error::Nie udało się zapisać danych prawnych w repozytorium (3 próby)"; exit 1; fi
       - name: Build SEO (meta tagi, robots.txt, sitemap.xml z data.json)
         run: python3 tools/build_seo.py
       - name: Setup Pages

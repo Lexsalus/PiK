@@ -22,6 +22,7 @@ Schemat `supabase/schema.sql` zawiera wszystkie tabele ze specyfikacji v1.1, reg
 - ⏳ Po wdrożeniu: usunąć tokeny API (Supabase → Account → Access Tokens) i pliki z tokenami z pulpitu
 
 - ✅ Migracja `010_prawo_konta_limity.sql` — limity zgłoszeń (telefon, ogólny), powiadomienia o zmianach w prawie (pg_cron `prawo-pobierz` 5:40 UTC i `prawo-powiadom` 5:50 UTC przez pg_net), konta z CRM (`must_change_password`, `account_created`)
+- ✅ Migracja `022_poprawki_audytu.sql` — poprawki po audycie (AUDYT-BLEDOW.md): hasło tymczasowe egzekwowane w bazie (`session_ok`, migawka skrótu w `private.pw_snap`, `password_changed` sprawdza faktyczną zmianę), limit zgłoszeń z blokadą transakcyjną, funkcje automatów bez `EXECUTE` dla ról klienta. Wdrożona 02.12.2026.
 - ✅ Migracja `021_nabory.sql` — decyzje o naborach (wdrożona 02.12.2026; `grant_calls`, zapis przez `grant_call_set` — Administrator / „Nowe sprawy”), reguła powiadomień `grant.calls`, automat `nabory-pobierz` (6:20 UTC) i `nabory-powiadom` (6:30 UTC) czytający `prawo/nabory-nowe.json`.
 - ✅ Migracja `020_wniosek_dotacji.sql` — wniosek o dofinansowanie w sprawie (wdrożona 02.12.2026; `grant_apps`, odczyt: zespół z dostępem do czynności; zapis przez `grant_app_save` z wpisem w historii), punkty [kontrola] i [przeglad] w procesie „dot”.
 - ✅ Migracja `019_prawo_odpornosc.sql` — automat zmian w prawie pomija odpowiedź spoza JSON (błąd z 10.11.2026), cykl powiadomień o publikacji z mikrosekundami. Wdrożona 12.11.2026.
