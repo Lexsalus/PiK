@@ -2,6 +2,9 @@
 
 Format: [SemVer](https://semver.org/lang/pl/) — `MAJOR.MINOR.PATCH`. Każda wysyłka (push) = podbicie wersji.
 
+## [1.44.0] — 2026-12-02
+- Dotacje: zakładki Nabory (Komisja Europejska, NIW-CRSO — codzienne pobieranie, „do katalogu / odrzuć”, powiadomienie zbiorcze) i Fundatorzy (katalog z opisami PL/UK/EN, sprawdzanie stron co 30 dni), fundatorzy w raporcie klienta; podpowiedzi [?] dla nowych funkcji; migracja 021
+
 ## [1.43.0] — 2026-12-02
 - Sprawy dotacyjne: zakładka Wniosek — budżet z przeliczeniem EUR po kursie NBP (z numerem tabeli), kontrola formalna (limity naboru, wkład własny, art. 19a), przegląd okiem oceniającego, wzory urzędowe oferty i sprawozdania (DOCX), punkty listy kontrolnej zaznaczane automatycznie; migracja 020
 

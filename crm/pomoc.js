@@ -37,6 +37,7 @@ const NAV={
   zespol:'Osoby w kancelarii, ich role i obciążenie sprawami.',
   finanse:'Wpływy od klientów, podział środków i wynagrodzenia. Zakres zależy od uprawnień — pełnomocnik widzi tylko swoje rozliczenie.',
   raporty:'Raporty liczone w bazie, w zakresie Twoich uprawnień. Wynik jest pamiętany 5 minut.',
+  dotacje:'Serwis dotacji: zgłoszenia klientów, katalog źródeł finansowania, nabory z Komisji Europejskiej i NIW-CRSO, fundatorzy, treści serwisu i publikacja.',
   strona:'Treści strony publicznej: porównywarka, kalkulatory, analiza umów, tłumaczenia, SEO. Zmiany są szkicem do czasu „Opublikuj”.',
   prawo:'Zmiany w obserwowanych ustawach (ile Twoich spraw dotyczą), projekty w Sejmie, aktualne odsetki i wyszukiwarka przepisów. Licznik = nowe zmiany w kategoriach Twoich spraw.',
   podglad:'Podgląd panelu jako wybrana rola lub osoba — menu, sprawy, zakładki i przyciski. Tylko do odczytu.',
@@ -70,6 +71,16 @@ const TAB={
 
 /* --- przyciski (po tekście) --- */
 const BTN={
+  '➕ Do katalogu':'Tworzy źródło finansowania w szkicu (nieaktywne) z linkiem i terminem naboru i otwiera jego edycję. Klient zobaczy je po włączeniu i publikacji.',
+  '✕ Odrzuć':b=>b.closest('#view tr')&&location.hash.startsWith('#/dotacje/nabory')?'Nabór nie pasuje do oferty kancelarii — znika z listy „Do przejrzenia” (decyzja widoczna dla całego zespołu).':null,
+  '↺ Przywróć':b=>location.hash.startsWith('#/dotacje/nabory')?'Cofa decyzję — nabór wraca do listy „Do przejrzenia”.':null,
+  '+ Dodaj fundatora':'Nowy fundator w katalogu (szkic). Dopasowani fundatorzy pojawiają się w raporcie klienta.',
+  '⬇ Pobierz kurs NBP':'Kurs średni EUR z tabeli A NBP z wybranego dnia (albo ostatniego wcześniejszego dnia roboczego). Zapisuje się z numerem tabeli.',
+  '✓ Zakończ przegląd i zapisz':'Zapisuje przegląd z datą i osobą. Gdy wszystkie punkty są odhaczone, punkt „Przegląd wniosku” w etapie zaznacza się sam.',
+  'Przygotuj':b=>b.dataset.doc?'Podgląd dokumentu z danymi wniosku; pobierz DOCX, wydrukuj albo zapisz w dokumentach sprawy.':null,
+  '+ Koszt działania':'Pozycja budżetu przypisana do działania z harmonogramu (sekcja V.A oferty: koszty realizacji działań).',
+  '+ Koszt administracyjny':'Koszt obsługi zadania (koordynacja, księgowość) — kontrola sprawdza limit kosztów administracyjnych naboru.',
+  '+ Warunek':'Warunek z regulaminu z cytatem i linkiem — w raporcie klient zobaczy: spełnia / nie spełnia / do potwierdzenia.',
   '🔔':'Powiadomienia','🌓':'Motyw jasny / ciemny','Wyloguj':'Wyloguj się (po 30 min bezczynności CRM wyloguje sam)',
   '+ Nowa sprawa':'Załóż sprawę: klient, kategoria, pełnomocnik prowadzący. Numer nada baza (KOD-ROK-NNNN).',
   'Załóż sprawę':'Utwórz sprawę z tego zgłoszenia — dane klienta i wynik kalkulatora przejdą do karty sprawy.',
@@ -119,13 +130,25 @@ const BTN={
 
 /* --- pola formularzy (po tekście etykiety) --- */
 const LAB={
+  'Tryb':l=>l.querySelector('[data-k="tryb"]')?'Konkurs / nabór — pełny wzór oferty; art. 19a — uproszczony wzór i limit kwoty; inny program — kontrola bez reguł ustawy o pożytku.':null,
+  'Kurs z dnia':'Dzień, z którego bierzemy kurs EUR — zwykle wskazany w regulaminie naboru.',
+  'Zasada':l=>l.querySelector('[data-k="kurs.reg"]')?'„Z tego dnia” — kurs z tej daty albo ostatni wcześniejszy; „z dnia poprzedzającego” — z ostatniego dnia roboczego przed datą.':null,
+  'Wkład własny minimum (%)':'Minimalny wkład własny z regulaminu — kontrola formalna porówna go z budżetem.',
+  'Koszty administracyjne maksimum (%)':'Limit kosztów administracyjnych z regulaminu (udział w sumie kosztów).',
+  'Planowana data złożenia':'Dla art. 19a decyduje o limicie: oferta złożona od 1.09.2026 — do 20 000 zł; wcześniej — 10 000 zł i 90 dni.',
+  'Termin naboru (do)':'Ostatni dzień składania wniosków — po terminie źródło jest oznaczone jako „minął”.',
+  'Regulamin / strona naboru (link)':'Link do regulaminu lub ogłoszenia — domyślne źródło cytatów w warunkach.',
+  'Potrzebne dofinansowanie (zł)':'Kwota, której klient potrzebuje — raport sprawdza ją z widełkami źródeł i limitem małego grantu.',
+  'Wkład własny niefinansowy — osobowy i rzeczowy (zł)':'Wycena pracy wolontariuszy i udostępnionych rzeczy. Od 1.09.2026 w konkursach na wsparcie zadania co do zasady wymagany.',
+  'Świadczenia pieniężne od odbiorców (zł)':'Opłaty uczestników — tylko w ramach odpłatnej działalności pożytku publicznego.',
+  'Strona z programami / naborami (opcjonalnie)':'Ta strona jest linkowana w raporcie i sprawdzana co 30 dni (zmiana treści = może być nowy nabór).',
   'PESEL':'Szyfrowany w bazie, w CRM maskowany. Pełny wgląd tylko z uprawnieniem „Pełny PESEL” — każde odsłonięcie w audycie.',
   'Pełnomocnik prowadzący':'Dokładnie jeden w sprawie. Dostaje przypomnienia o terminach od T-3 i eskalacje.',
   'Wartość sporu (zł)':'Wartość przedmiotu sporu — podstawa m.in. opłat i success fee.',
   'Opłata wstępna (zł)':'Widoczna tylko z uprawnieniem „Opłata wstępna / wpłata klienta”.',
   'Success fee (%)':'Procent od wygranej. Szczegóły (kwota/procent, warunek) ustawia się w Finansach sprawy.',
   'Waluta':'Dla kategorii z polem „waluta” (np. FX). Słownik walut: Ustawienia → Kategorie.',
-  'Typ':l=>l.closest('#stWrap')?null:l.querySelector('[name=type]')?'Notatka — informacja dla zespołu. Czynność — wykonana praca (data, osoba, ewentualne zatwierdzenie).':null,
+  'Typ':l=>l.closest('#stWrap')?null:l.querySelector('[name=type]')?'Notatka — informacja dla zespołu. Czynność — wykonana praca (data, osoba, ewentualne zatwierdzenie).':l.querySelector('[name=typ]')?'Rodzaj fundatora: instytucja publiczna, fundacja firmy (korporacyjna), fundacja prywatna albo program UE — kolor znaczka w katalogu.':null,
   'Rodzaj':l=>l.querySelector('#dType')?'Procesowy ustawowy — wymaga kontrolera (druga osoba potwierdza datę). Sądowy — rozprawa lub posiedzenie. Wewnętrzny — zadanie zespołu.':l.querySelector('[name=kind]')?'Rodzaj czynności — używany w raportach i historii sprawy.':null,
   'Status':l=>l.querySelector('option[value=planned]')?'Plan ≠ przelew: planowane → zatwierdzone → należne → wypłacone. Status inny niż „planowane” wymaga Bilansu 0 zł.':l.querySelector('option[value=suspended]')&&l.closest('#mbox')?'Zmiana statusu sprawy — tylko Administrator, zapis w historii i audycie. Zakończenie wysyła powiadomienie.':null,
   'Zdarzenie (doręczenie)':'Data zdarzenia, od którego biegnie termin (np. doręczenie pisma).',
@@ -167,6 +190,8 @@ const LAB={
 
 /* --- nagłówki kolumn (po tekście) --- */
 const TH={
+  'z dotacji [PLN]':'Część pozycji finansowana z dotacji; puste = cała pozycja. Resztę pokrywa wkład własny lub świadczenia odbiorców.',
+  'Podzlecenie':'Działanie realizowane przez podmiot niebędący stroną umowy (art. 16 ust. 4 ustawy o pożytku).',
   'Klucz':'Techniczna nazwa parametru (bez spacji i polskich znaków). Zmiana przenosi wartości w ofertach.',
   'Lepsza wartość':'Niższa / wyższa — najlepsza oferta dostaje ★. „—” wyłącza wyróżnienie.',
   'Zmienna':'Nazwa używana we wzorach, np. kwota.','Wzór':'Wyrażenie, np. kwota*stawka/100. Można użyć wyników z wierszy powyżej i funkcji pow, round, min, max.',
@@ -185,6 +210,8 @@ const TH={
 
 /* --- znaczki statusów (po tekście, bez wielkości liter) --- */
 const BADGE={
+  'nowy':'Nabór wykryty w ostatnich 7 dniach.',
+  'minął':'Termin naboru już minął — wyłącz źródło albo zaktualizuj termin.',
   'otwarty':'Do terminu więcej niż 7 dni.','zbliża się':'Do terminu 2–7 dni.','pilny':'Termin jutro lub dziś.','przekroczony':'Termin minął — codzienna eskalacja do Administratora aż do „Wykonano”.','wykonany':'Termin zamknięty z potwierdzeniem.',
   'planowane':'Plan podziału — jeszcze bez zatwierdzenia.','zatwierdzone':'Podział zatwierdzony (Bilans 0 zł).','należne':'Kwota należna odbiorcy.','wypłacone':'Przelew wykonany (data wypłaty zapisana).'};
 

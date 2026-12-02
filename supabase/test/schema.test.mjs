@@ -242,7 +242,7 @@ R(Number.isInteger((await db.query('select public.run_deadline_reminders() n')).
 // --- 007: naprawa kodowania (symulacja zepsutych etykiet i funkcji)
 {await db.exec(`update public.notification_rules set label='Zakonczenie sprawy' where event_type='case.closed'`);
  await db.exec(fs.readFileSync(new URL('../migrations/007_naprawa_kodowania.sql', import.meta.url),'utf8'));
- for(const m of ['008_audyt_bezpieczenstwa.sql','009_uprawnienia_akcje.sql','010_prawo_konta_limity.sql','011_pisma.sql','012_dotacje.sql','013_przelacznik_2fa.sql','014_procesy_spraw.sql','015_powiadomienie_publikacja.sql','016_log_publikacji.sql','017_powiadomienie_cykl.sql','018_powiadomienie_opublikowano.sql','019_prawo_odpornosc.sql','020_wniosek_dotacji.sql'])await db.exec(fs.readFileSync(new URL('../migrations/'+m, import.meta.url),'utf8'));  // późniejsze migracje ponownie (007 nadpisuje funkcje)
+ for(const m of ['008_audyt_bezpieczenstwa.sql','009_uprawnienia_akcje.sql','010_prawo_konta_limity.sql','011_pisma.sql','012_dotacje.sql','013_przelacznik_2fa.sql','014_procesy_spraw.sql','015_powiadomienie_publikacja.sql','016_log_publikacji.sql','017_powiadomienie_cykl.sql','018_powiadomienie_opublikowano.sql','019_prawo_odpornosc.sql','020_wniosek_dotacji.sql','021_nabory.sql'])await db.exec(fs.readFileSync(new URL('../migrations/'+m, import.meta.url),'utf8'));  // późniejsze migracje ponownie (007 nadpisuje funkcje)
  R((await db.query(`select label from public.notification_rules where event_type='case.closed'`)).rows[0].label==='Zakończenie sprawy','007: etykiety reguł powiadomień z polskimi znakami');
  R((await db.query(`select position('spełniony' in prosrc)>0 ok from pg_proc where proname='fee_event'`)).rows[0].ok,'007: app.fee_event porównuje „spełniony” poprawnie');
  R((await db.query(`select position('Zbliża się termin' in prosrc)>0 ok from pg_proc where proname='run_deadline_reminders'`)).rows[0].ok&&(await db.query(`select position('Europe/Warsaw' in prosrc)>0 ok from pg_proc where proname='run_deadline_reminders'`)).rows[0].ok,'007: przypomnienia zostają w wersji z 006 (czas polski)');}
@@ -391,4 +391,18 @@ R((await as('jan',`select data->>'tytul' t from public.grant_apps where case_id=
 R(!!await fails('piotr',`select public.grant_app_save($1,'{}'::jsonb)`,[c1])&&(await as('piotr',`select count(*)::int n from public.grant_apps`)).rows[0].n===0,'020: osoba spoza zespołu nie widzi i nie zapisuje wniosku');
 R(!!await fails('jan',`select public.grant_app_save($1,'[1]'::jsonb)`,[c1])&&!!await fails('jan',`insert into public.grant_apps(case_id,data) values($1,'{}')`,[c3]),'020: dane tylko jako obiekt i tylko przez funkcję');
 R((await db.query(`select count(*)::int n from public.process_template_stages where template='dot' and (checklist @> '[{"auto":"kontrola"}]' or checklist @> '[{"auto":"przeglad"}]')`)).rows[0].n===2,'020: proces dotacji — punkty [kontrola] i [przeglad]');
+}
+{ // --- 021: nabory — decyzje i powiadomienie zbiorcze
+await as('admin',`select public.grant_call_set('ke:TEST-1','odrzucony','Test nabór')`);
+R((await as('kasia',`select count(*)::int n from public.grant_calls`)).rows[0].n===((await db.query(`select app.user_perm($1,'new_cases') p`,[U.kasia])).rows[0].p>0?1:0),'021: decyzje o naborach widzi zespół Dotacji (Administrator / „Nowe sprawy”)');
+R(!!await fails('anna',`select public.grant_call_set('ke:TEST-2','dodany')`)||(await db.query(`select app.user_perm($1,'new_cases') p`,[U.anna])).rows[0].p>0,'021: bez uprawnienia „Nowe sprawy” — odmowa zapisu decyzji');
+R(!!await fails('admin',`select public.grant_call_set('ke:TEST-1','inny')`)&&!!await fails('admin',`insert into public.grant_calls(id,status) values('ke:X','dodany')`),'021: tylko statusy dodany/odrzucony i tylko przez funkcję');
+await as('admin',`select public.grant_call_set('ke:TEST-1',null)`);
+R((await db.query(`select count(*)::int n from public.grant_calls`)).rows[0].n===0,'021: przywrócenie naboru do przeglądu');
+const p={data:new Date().toISOString().slice(0,10),nowe:[{id:'ke:A',zr:'KE',t:'Nabór A',termin:'2099-01-01'},{id:'ke:B',zr:'KE',t:'Nabór B'}],zmiany:[{id:'niw:C',zr:'NIW',t:'Nabór C',termin:'2099-02-01',bylo:'2099-01-15'}]};
+const n1=(await db.query(`select app.calls_notify($1::jsonb) n`,[JSON.stringify(p)])).rows[0].n, n2=(await db.query(`select app.calls_notify($1::jsonb) n`,[JSON.stringify(p)])).rows[0].n;
+const nt=(await db.query(`select body,link from public.notifications where event_type='grant.calls'`)).rows;
+R(n1>0&&nt.length===n1&&/2 nowe nabory · 1 zmiana terminu/.test(nt[0].body)&&nt[0].link==='#/dotacje/nabory','021: powiadomienie zbiorcze o nowych naborach i zmianach terminów');
+R(nt.length===(await db.query(`select count(*)::int c from public.notifications where event_type='grant.calls'`)).rows[0].c&&n2===n1&&(await db.query(`select count(*)::int c from public.notifications where event_type='grant.calls'`)).rows[0].c===n1,'021: jedno powiadomienie na osobę i dzień');
+R((await db.query(`select app.calls_notify($1::jsonb) n`,[JSON.stringify({...p,data:'2000-01-01'})])).rows[0].n===0,'021: stary plik pomijany');
 }

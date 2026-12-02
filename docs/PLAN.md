@@ -50,6 +50,10 @@ Szczegóły wersji: `CHANGELOG.md`, stan projektu: `STAN.md`.
 | 38 | 📜 Logi w menu (publikacje z opisem zmian, logowania i bezpieczeństwo, konfiguracja, sprawy, pełny dziennik); migracja 016 | ✅ v1.39.0 |
 | 39 | „Co nowego” w menu: lista wersji z opisami, kropka przy nowej wersji | ✅ v1.40.0 |
 | 40 | Powiadomienia o publikacji: „Do opublikowania” raz na cykl, „Opublikowano” dla pozostałych Administratorów; migracje 017–018 | ✅ v1.41.0 |
+| 41 | Dotacje: drogi ustawowe dla organizacji i grup (art. 19a od 1.09.2026, 19b–19h, 12, 13), warunki źródeł z cytatem z regulaminu, kwota i czas w formularzu | ✅ v1.42.0 |
+| 42 | Wniosek o dofinansowanie w sprawie: budżet z kursem NBP, kontrola formalna, przegląd okiem oceniającego, wzory urzędowe (oferta, sprawozdanie, wersje uproszczone); migracja 020 | ✅ v1.43.0 |
+| 43 | Nabory (Komisja Europejska, NIW-CRSO) w codziennej synchronizacji, decyzje „do katalogu / odrzuć”, powiadomienie zbiorcze; katalog fundatorów ze sprawdzaniem stron co 30 dni; migracja 021 | ✅ v1.44.0 |
+| 43a | Nabory z portalu Funduszy Europejskich (krajowe i regionalne) — brak publicznego API; na razie fundator „Portal Funduszy Europejskich” z linkiem | ⏳ |
 | 15 | Paski w analizie umów (ryzyko prawne, podejrzana treść) — sposób prezentacji klientowi | ❓ czeka na decyzję |
 
 ## Do decyzji / później

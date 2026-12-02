@@ -1,0 +1,670 @@
+[
+ {
+  "id": "niw",
+  "nazwa": "Narodowy Instytut Wolności (NIW-CRSO)",
+  "typ": "publiczny",
+  "dla": [
+   "ngo",
+   "grupa"
+  ],
+  "cele": [
+   "spoleczne",
+   "szkolenia",
+   "rozwoj"
+  ],
+  "url": "https://niw.gov.pl/",
+  "opis": {
+   "pl": "Programy rządowe dla organizacji: NOWEFIO, PROO, Korpus Solidarności, Fundusz Młodzieżowy; mikrodotacje lokalne także dla grup.",
+   "uk": "Урядові програми для організацій: NOWEFIO, PROO, Korpus Solidarności, Молодіжний фонд; місцеві мікрогранти також для груп.",
+   "en": "Government programmes for NGOs: NOWEFIO, PROO, Solidarity Corps, Youth Fund; local micro-grants also for informal groups."
+  },
+  "waga": 8,
+  "aktywny": true
+ },
+ {
+  "id": "parp",
+  "nazwa": "Polska Agencja Rozwoju Przedsiębiorczości (PARP)",
+  "typ": "publiczny",
+  "dla": [
+   "firma",
+   "start"
+  ],
+  "cele": [
+   "rozwoj",
+   "innowacje",
+   "cyfra",
+   "eksport"
+  ],
+  "url": "https://www.parp.gov.pl/",
+  "opis": {
+   "pl": "Dotacje i programy dla małych i średnich firm: rozwój, innowacje, cyfryzacja, wejście na rynki zagraniczne.",
+   "uk": "Гранти й програми для малих і середніх підприємств: розвиток, інновації, цифровізація, вихід на зовнішні ринки.",
+   "en": "Grants and programmes for SMEs: growth, innovation, digitalisation, entering foreign markets."
+  },
+  "waga": 8,
+  "aktywny": true
+ },
+ {
+  "id": "bgk",
+  "nazwa": "Bank Gospodarstwa Krajowego (BGK)",
+  "typ": "publiczny",
+  "dla": [
+   "firma",
+   "jst",
+   "start"
+  ],
+  "cele": [
+   "rozwoj",
+   "oze",
+   "budynek",
+   "maszyny"
+  ],
+  "url": "https://www.bgk.pl/",
+  "opis": {
+   "pl": "Preferencyjne pożyczki, gwarancje i programy rządowe dla firm i samorządów.",
+   "uk": "Пільгові позики, гарантії та урядові програми для компаній і самоврядувань.",
+   "en": "Preferential loans, guarantees and government programmes for businesses and local authorities."
+  },
+  "waga": 6,
+  "aktywny": true
+ },
+ {
+  "id": "ncbr",
+  "nazwa": "Narodowe Centrum Badań i Rozwoju (NCBR)",
+  "typ": "publiczny",
+  "dla": [
+   "firma"
+  ],
+  "cele": [
+   "innowacje"
+  ],
+  "url": "https://www.gov.pl/web/ncbr",
+  "opis": {
+   "pl": "Finansowanie prac badawczo-rozwojowych i wdrożeń innowacji.",
+   "uk": "Фінансування науково-дослідних робіт і впровадження інновацій.",
+   "en": "Funding for research, development and innovation roll-out."
+  },
+  "waga": 6,
+  "aktywny": true
+ },
+ {
+  "id": "arimr",
+  "nazwa": "Agencja Restrukturyzacji i Modernizacji Rolnictwa (ARiMR)",
+  "typ": "publiczny",
+  "dla": [
+   "rolnik"
+  ],
+  "cele": [
+   "rozwoj",
+   "maszyny",
+   "budynek"
+  ],
+  "url": "https://www.gov.pl/web/arimr",
+  "opis": {
+   "pl": "Wsparcie gospodarstw, przetwórstwa i działalności na wsi.",
+   "uk": "Підтримка господарств, переробки та діяльності в сільській місцевості.",
+   "en": "Support for farms, food processing and rural businesses."
+  },
+  "waga": 8,
+  "aktywny": true
+ },
+ {
+  "id": "nfos",
+  "nazwa": "Narodowy Fundusz Ochrony Środowiska i Gospodarki Wodnej",
+  "typ": "publiczny",
+  "dla": [
+   "firma",
+   "ngo",
+   "jst",
+   "rolnik"
+  ],
+  "cele": [
+   "oze",
+   "budynek"
+  ],
+  "url": "https://www.gov.pl/web/nfosigw",
+  "opis": {
+   "pl": "Dotacje i pożyczki na OZE, efektywność energetyczną i ochronę środowiska; programy realizują też wojewódzkie fundusze.",
+   "uk": "Гранти й позики на ВДЕ, енергоефективність і охорону довкілля; програми реалізують також воєводські фонди.",
+   "en": "Grants and loans for renewables, energy efficiency and environmental protection; also run by regional funds."
+  },
+  "waga": 7,
+  "aktywny": true
+ },
+ {
+  "id": "pfron",
+  "nazwa": "Państwowy Fundusz Rehabilitacji Osób Niepełnosprawnych (PFRON)",
+  "typ": "publiczny",
+  "dla": [
+   "ngo",
+   "firma",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne",
+   "zatrudnienie"
+  ],
+  "url": "https://www.pfron.gov.pl/",
+  "opis": {
+   "pl": "Konkursy dla organizacji i dofinansowanie zatrudnienia osób z niepełnosprawnościami.",
+   "uk": "Конкурси для організацій і фінансування працевлаштування людей з інвалідністю.",
+   "en": "Calls for NGOs and support for employing people with disabilities."
+  },
+  "waga": 6,
+  "aktywny": true
+ },
+ {
+  "id": "frse",
+  "nazwa": "Fundacja Rozwoju Systemu Edukacji (Erasmus+, EKS)",
+  "typ": "publiczny",
+  "dla": [
+   "ngo",
+   "jst",
+   "grupa"
+  ],
+  "cele": [
+   "szkolenia",
+   "spoleczne"
+  ],
+  "url": "https://www.frse.org.pl/",
+  "opis": {
+   "pl": "Erasmus+ i Europejski Korpus Solidarności: wymiany, szkolenia, projekty młodzieżowe — także dla grup młodzieży.",
+   "uk": "Erasmus+ та Європейський корпус солідарності: обміни, навчання, молодіжні проєкти — також для молодіжних груп.",
+   "en": "Erasmus+ and the European Solidarity Corps: exchanges, training and youth projects — also for youth groups."
+  },
+  "waga": 6,
+  "aktywny": true
+ },
+ {
+  "id": "fe",
+  "nazwa": "Portal Funduszy Europejskich",
+  "typ": "ue",
+  "dla": [
+   "firma",
+   "start",
+   "ngo",
+   "jst",
+   "rolnik"
+  ],
+  "cele": [
+   "rozwoj",
+   "innowacje",
+   "cyfra",
+   "oze",
+   "szkolenia",
+   "spoleczne"
+  ],
+  "url": "https://www.funduszeeuropejskie.gov.pl/",
+  "opis": {
+   "pl": "Wyszukiwarka i harmonogramy naborów programów krajowych i regionalnych 2021–2027.",
+   "uk": "Пошук і графіки наборів національних та регіональних програм 2021–2027.",
+   "en": "Search and schedules of national and regional 2021–2027 programme calls."
+  },
+  "waga": 7,
+  "aktywny": true
+ },
+ {
+  "id": "nck",
+  "nazwa": "Narodowe Centrum Kultury",
+  "typ": "publiczny",
+  "dla": [
+   "ngo",
+   "jst",
+   "grupa"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://www.nck.pl/",
+  "opis": {
+   "pl": "Programy dotacyjne w kulturze, m.in. dla domów kultury, organizacji i inicjatyw lokalnych.",
+   "uk": "Грантові програми у сфері культури, зокрема для будинків культури, організацій і місцевих ініціатив.",
+   "en": "Cultural grant programmes, incl. for community centres, NGOs and local initiatives."
+  },
+  "waga": 5,
+  "aktywny": true
+ },
+ {
+  "id": "mkidn",
+  "nazwa": "Ministerstwo Kultury i Dziedzictwa Narodowego",
+  "typ": "publiczny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne",
+   "budynek"
+  ],
+  "url": "https://www.gov.pl/web/kultura",
+  "opis": {
+   "pl": "Programy ministra: kultura, dziedzictwo, zabytki, czytelnictwo.",
+   "uk": "Програми міністра: культура, спадщина, пам’ятки, читання.",
+   "en": "Minister’s programmes: culture, heritage, monuments, reading."
+  },
+  "waga": 5,
+  "aktywny": true
+ },
+ {
+  "id": "msit",
+  "nazwa": "Ministerstwo Sportu i Turystyki",
+  "typ": "publiczny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne",
+   "budynek"
+  ],
+  "url": "https://www.gov.pl/web/sport",
+  "opis": {
+   "pl": "Konkursy na upowszechnianie sportu i infrastrukturę sportową.",
+   "uk": "Конкурси на популяризацію спорту та спортивну інфраструктуру.",
+   "en": "Calls for promoting sport and sports infrastructure."
+  },
+  "waga": 5,
+  "aktywny": true
+ },
+ {
+  "id": "arp",
+  "nazwa": "Agencja Rozwoju Przemysłu",
+  "typ": "publiczny",
+  "dla": [
+   "firma"
+  ],
+  "cele": [
+   "rozwoj",
+   "maszyny",
+   "innowacje"
+  ],
+  "url": "https://www.arp.pl/",
+  "opis": {
+   "pl": "Finansowanie i programy dla przedsiębiorstw przemysłowych.",
+   "uk": "Фінансування та програми для промислових підприємств.",
+   "en": "Financing and programmes for industrial companies."
+  },
+  "waga": 4,
+  "aktywny": true
+ },
+ {
+  "id": "psz",
+  "nazwa": "Urzędy pracy (Publiczne Służby Zatrudnienia)",
+  "typ": "publiczny",
+  "dla": [
+   "firma",
+   "start"
+  ],
+  "cele": [
+   "zatrudnienie",
+   "rozwoj",
+   "szkolenia"
+  ],
+  "url": "https://psz.praca.gov.pl/",
+  "opis": {
+   "pl": "Środki na założenie działalności, doposażenie stanowisk i szkolenia pracowników.",
+   "uk": "Кошти на відкриття бізнесу, облаштування робочих місць і навчання працівників.",
+   "en": "Funds for starting a business, equipping workplaces and staff training."
+  },
+  "waga": 7,
+  "aktywny": true
+ },
+ {
+  "id": "fwpn",
+  "nazwa": "Fundacja Współpracy Polsko-Niemieckiej",
+  "typ": "prywatny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne",
+   "szkolenia"
+  ],
+  "url": "https://fwpn.org.pl/",
+  "opis": {
+   "pl": "Dotacje na projekty polsko-niemieckie: kultura, edukacja, społeczeństwo.",
+   "uk": "Гранти на польсько-німецькі проєкти: культура, освіта, суспільство.",
+   "en": "Grants for Polish-German projects: culture, education, society."
+  },
+  "waga": 4,
+  "aktywny": true
+ },
+ {
+  "id": "pnwm",
+  "nazwa": "Polsko-Niemiecka Współpraca Młodzieży",
+  "typ": "publiczny",
+  "dla": [
+   "ngo",
+   "jst",
+   "grupa"
+  ],
+  "cele": [
+   "szkolenia",
+   "spoleczne"
+  ],
+  "url": "https://pnwm.org/",
+  "opis": {
+   "pl": "Dofinansowanie wymian i spotkań młodzieży z Polski i Niemiec.",
+   "uk": "Фінансування обмінів і зустрічей молоді з Польщі та Німеччини.",
+   "en": "Funding for Polish-German youth exchanges and meetings."
+  },
+  "waga": 4,
+  "aktywny": true
+ },
+ {
+  "id": "batory",
+  "nazwa": "Fundacja im. Stefana Batorego",
+  "typ": "prywatny",
+  "dla": [
+   "ngo",
+   "grupa"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://www.batory.org.pl/",
+  "opis": {
+   "pl": "Programy grantowe dla społeczeństwa obywatelskiego, m.in. Fundusz Obywatelski.",
+   "uk": "Грантові програми для громадянського суспільства, зокрема Громадянський фонд.",
+   "en": "Grant programmes for civil society, incl. the Citizens’ Fund."
+  },
+  "waga": 5,
+  "aktywny": true
+ },
+ {
+  "id": "pafw",
+  "nazwa": "Polsko-Amerykańska Fundacja Wolności",
+  "typ": "prywatny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne",
+   "szkolenia"
+  ],
+  "url": "https://pafw.pl/",
+  "opis": {
+   "pl": "Programy rozwoju społeczności lokalnych i edukacji, realizowane przez organizacje partnerskie.",
+   "uk": "Програми розвитку місцевих громад і освіти через партнерські організації.",
+   "en": "Local community and education programmes run through partner organisations."
+  },
+  "waga": 5,
+  "aktywny": true
+ },
+ {
+  "id": "orlen",
+  "nazwa": "Fundacja Orlen",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://fundacja.orlen.pl/",
+  "opis": {
+   "pl": "Konkursy grantowe dla lokalnych społeczności, m.in. „Moje miejsce na Ziemi”.",
+   "uk": "Грантові конкурси для місцевих громад.",
+   "en": "Grant calls for local communities."
+  },
+  "waga": 5,
+  "aktywny": true
+ },
+ {
+  "id": "pge",
+  "nazwa": "Fundacja PGE",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne",
+   "oze"
+  ],
+  "url": "https://fundacjapge.pl/",
+  "opis": {
+   "pl": "Wsparcie projektów społecznych, edukacyjnych i ekologicznych.",
+   "uk": "Підтримка соціальних, освітніх та екологічних проєктів.",
+   "en": "Support for social, educational and environmental projects."
+  },
+  "waga": 4,
+  "aktywny": true
+ },
+ {
+  "id": "energa",
+  "nazwa": "Fundacja Energa",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://grupa.energa.pl/otoczenie/fundacja",
+  "opis": {
+   "pl": "Programy społeczne i grantowe na terenie działania grupy.",
+   "uk": "Соціальні та грантові програми в регіонах діяльності групи.",
+   "en": "Social and grant programmes in the group’s regions."
+  },
+  "waga": 3,
+  "aktywny": true
+ },
+ {
+  "id": "tauron",
+  "nazwa": "Fundacja TAURON",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne",
+   "szkolenia"
+  ],
+  "url": "https://fundacja.tauron.pl/",
+  "opis": {
+   "pl": "Programy grantowe i stypendialne, głównie na południu Polski.",
+   "uk": "Грантові й стипендіальні програми, переважно на півдні Польщі.",
+   "en": "Grant and scholarship programmes, mainly in southern Poland."
+  },
+  "waga": 3,
+  "aktywny": true
+ },
+ {
+  "id": "lotto",
+  "nazwa": "Fundacja LOTTO",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://www.fundacjalotto.pl/",
+  "opis": {
+   "pl": "Konkursy na projekty sportowe i społeczne.",
+   "uk": "Конкурси на спортивні та соціальні проєкти.",
+   "en": "Calls for sports and social projects."
+  },
+  "waga": 4,
+  "aktywny": true
+ },
+ {
+  "id": "mbank",
+  "nazwa": "mFundacja",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "szkolenia",
+   "spoleczne"
+  ],
+  "url": "https://www.mbank.pl/mfundacja/",
+  "opis": {
+   "pl": "Programy grantowe na edukację matematyczną i finansową dzieci i młodzieży.",
+   "uk": "Грантові програми з математичної та фінансової освіти дітей і молоді.",
+   "en": "Grant programmes for children’s maths and financial education."
+  },
+  "waga": 3,
+  "aktywny": true
+ },
+ {
+  "id": "orange",
+  "nazwa": "Fundacja Orange",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "szkolenia",
+   "cyfra",
+   "spoleczne"
+  ],
+  "url": "https://fundacja.orange.pl/",
+  "opis": {
+   "pl": "Programy edukacji cyfrowej, m.in. dla szkół i bibliotek.",
+   "uk": "Програми цифрової освіти, зокрема для шкіл і бібліотек.",
+   "en": "Digital education programmes, incl. for schools and libraries."
+  },
+  "waga": 3,
+  "aktywny": true
+ },
+ {
+  "id": "biedronka",
+  "nazwa": "Fundacja Biedronki",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://www.fundacjabiedronki.pl/",
+  "opis": {
+   "pl": "Programy wsparcia seniorów i osób w trudnej sytuacji, granty dla organizacji.",
+   "uk": "Програми підтримки літніх людей та людей у скрутних обставинах, гранти для організацій.",
+   "en": "Programmes supporting seniors and people in need, grants for NGOs."
+  },
+  "waga": 3,
+  "aktywny": true
+ },
+ {
+  "id": "polsat",
+  "nazwa": "Fundacja Polsat",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo",
+   "jst"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://www.fundacjapolsat.pl/",
+  "opis": {
+   "pl": "Pomoc dzieciom: zdrowie, sprzęt dla szpitali, programy społeczne.",
+   "uk": "Допомога дітям: здоров’я, обладнання для лікарень, соціальні програми.",
+   "en": "Help for children: health, hospital equipment, social programmes."
+  },
+  "waga": 3,
+  "aktywny": true
+ },
+ {
+  "id": "tvn",
+  "nazwa": "Fundacja TVN",
+  "typ": "korporacyjny",
+  "dla": [
+   "ngo"
+  ],
+  "cele": [
+   "spoleczne"
+  ],
+  "url": "https://fundacja.tvn.pl/",
+  "opis": {
+   "pl": "Wsparcie dzieci i dorosłych w potrzebie, programy społeczne.",
+   "uk": "Підтримка дітей і дорослих у потребі, соціальні програми.",
+   "en": "Support for children and adults in need, social programmes."
+  },
+  "waga": 2,
+  "aktywny": true
+ },
+ {
+  "id": "eog",
+  "nazwa": "Fundusze EOG i norweskie",
+  "typ": "ue",
+  "dla": [
+   "ngo",
+   "jst",
+   "firma"
+  ],
+  "cele": [
+   "spoleczne",
+   "oze",
+   "innowacje"
+  ],
+  "url": "https://www.eog.gov.pl/",
+  "opis": {
+   "pl": "Programy finansowane przez Islandię, Liechtenstein i Norwegię — społeczeństwo obywatelskie, klimat, innowacje.",
+   "uk": "Програми, що фінансуються Ісландією, Ліхтенштейном і Норвегією.",
+   "en": "Programmes funded by Iceland, Liechtenstein and Norway — civil society, climate, innovation."
+  },
+  "waga": 4,
+  "aktywny": true
+ },
+ {
+  "id": "interreg",
+  "nazwa": "Interreg — programy współpracy terytorialnej",
+  "typ": "ue",
+  "dla": [
+   "ngo",
+   "jst",
+   "firma"
+  ],
+  "cele": [
+   "spoleczne",
+   "innowacje",
+   "szkolenia"
+  ],
+  "url": "https://interreg.gov.pl/",
+  "opis": {
+   "pl": "Programy transgraniczne i międzynarodowe, w tym małe projekty w regionach przygranicznych.",
+   "uk": "Транскордонні та міжнародні програми, зокрема малі проєкти в прикордонних регіонах.",
+   "en": "Cross-border and transnational programmes, incl. small projects in border regions."
+  },
+  "waga": 4,
+  "aktywny": true
+ },
+ {
+  "id": "ksow",
+  "nazwa": "Lokalne grupy działania (KSOW)",
+  "typ": "publiczny",
+  "dla": [
+   "firma",
+   "start",
+   "ngo",
+   "rolnik",
+   "grupa"
+  ],
+  "cele": [
+   "rozwoj",
+   "spoleczne",
+   "budynek"
+  ],
+  "url": "https://ksow.pl/",
+  "opis": {
+   "pl": "Sieć wsparcia obszarów wiejskich — informacje o lokalnych grupach działania i ich naborach.",
+   "uk": "Мережа підтримки сільських територій — інформація про місцеві групи дій та їхні набори.",
+   "en": "Rural development network — information on local action groups and their calls."
+  },
+  "waga": 5,
+  "aktywny": true
+ }
+]

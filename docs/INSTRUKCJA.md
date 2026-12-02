@@ -326,7 +326,27 @@ Serwis [Granty](https://lexsalus.github.io/PiK/dotacje/) pokazuje klientowi wst�
 - **Katalog** (Administrator): Dotacje → **Źródła finansowania** (plan, nazwa PL/UK/EN, kwoty, dla kogo, cele, słowa-klucze, województwa, waga) i **Podgląd raportu** (punktacja i powód dopasowania).
 - **Serwis** (Administrator): **Treści i ustawienia** (nazwa, teksty PL/UK/EN, kontakt, licznik, Plan C) i **Publikacja** — zmiany są w szkicu w przeglądarce, „Opublikuj” zapisuje je w bazie (`grants_content`, audyt) i strona pokazuje je od razu.
 - Silnik raportu jest jeden: `assets/engine.js` w folderze `dotacje/` (CRM ładuje go ze strony serwisu).
-- Dostęp: zakładka dla Administratora i osób z uprawnieniem „Nowe sprawy” (one widzą Zgłoszenia i Podgląd). Wymaga migracji `012_dotacje.sql`.
+- Dostęp: zakładka dla Administratora i osób z uprawnieniem „Nowe sprawy” (one widzą Zgłoszenia, Podgląd, Nabory i Fundatorów). Wymaga migracji `012_dotacje.sql`.
+
+### Raport klienta: warunki i drogi ustawowe (v1.42)
+- Formularz serwisu ma dodatkowe pola (opcjonalne): **potrzebne dofinansowanie (zł)** i **czas realizacji**, a w „Kim jesteś” — **Grupa nieformalna / mieszkańcy**.
+- Przy każdym planie klient widzi **warunki**: ✓ spełnia · ✗ nie spełnia · ? do potwierdzenia (forma prawna, województwo, kwota — automatycznie; pozostałe z regulaminu, z cytatem i linkiem). Źródło z niespełnionym warunkiem obowiązkowym nie trafia do raportu; źródło, którego minimum przekracza potrzebną kwotę, nie trafia do planów.
+- Warunki dopisuje Administrator w **Źródła finansowania → Edytuj → Warunki z regulaminu** (treść, cytat, link, „obowiązkowy”, opcjonalny test: forma / województwo / kwota / czas). Tam też link do regulaminu i termin naboru (po terminie — znaczek „minął”).
+- Fundacje, stowarzyszenia i grupy dostają sekcję **Drogi dla organizacji i grup** (PL/UK/EN): mały grant bez konkursu (art. 19a — **od 1.09.2026 do 20 000 zł**, bez limitu 90 dni, do 40 000 zł rocznie od jednej JST, tylko samorządy — Dz.U. 2026 poz. 1040), inicjatywa lokalna (art. 19b–19h), wniosek z własnej inicjatywy (art. 12), otwarty konkurs ofert (art. 11, 13). Każda z oceną „pasuje / do sprawdzenia / nie pasuje” i podstawą prawną.
+- **Kto jeszcze finansuje** — do 4 fundatorów z katalogu dopasowanych do formy i celów. Obie sekcje można wyłączyć w **Treści i ustawienia**.
+
+### Nabory i fundatorzy (v1.44)
+- **Dotacje → Nabory** (grupa „Rynek”): otwarte i zapowiedziane nabory z **Komisji Europejskiej** (Funding & Tenders) i **NIW-CRSO**, pobierane co noc (`prawo/nabory.json`). Filtry: źródło, do przejrzenia / dodane / odrzucone, nowe (7 dni), zmieniony termin, termin do 30 dni. **➕ Do katalogu** tworzy nieaktywne źródło w szkicu (z linkiem i terminem) i otwiera jego edycję; **✕ Odrzuć** chowa nabór. Decyzje widzi cały zespół (migracja 021). Terminy z NIW-CRSO są odczytywane z treści ogłoszenia — zawsze sprawdź w regulaminie.
+- Raz dziennie (ok. 7:20) **powiadomienie pod dzwonkiem**: ile nowych naborów i zmian terminów (Administratorzy i osoby z „Nowe sprawy”; reguła „Nowe nabory i zmiany terminów” w Ustawieniach powiadomień).
+- **Dotacje → Fundatorzy**: katalog instytucji i fundacji (typ, dla kogo, obszary, opis PL/UK/EN). Strony sprawdzane co 30 dni: ✓ działa · ⚠ zmiana (treść się zmieniła — może być nowy nabór) · ✗ nie działa. Edycja w szkicu, publikacja razem ze źródłami.
+
+### Wniosek o dofinansowanie w sprawie (v1.43)
+Karta sprawy z procesem „Dotacje i granty” → zakładka **Wniosek** (zespół sprawy z dostępem do czynności; migracja 020). Sekcje:
+- **Nabór i tryb** — tryb (konkurs / art. 19a / inny program), organ, rodzaj zadania, warunki naboru (termin, dotacja min./maks., wkład własny min., koszty administracyjne maks.), dane oferenta (wstępnie z karty klienta).
+- **Opis zadania**, **Harmonogram i rezultaty** — jak w ofercie urzędowej.
+- **Budżet** — pozycje w PLN albo EUR; **⬇ Pobierz kurs NBP** (tabela A, z wybranego dnia albo z dnia roboczego poprzedzającego; zapisuje numer tabeli), „z dotacji” dla każdej pozycji, wkład własny finansowy / niefinansowy, świadczenia odbiorców, podsumowanie z udziałami.
+- **Kontrola i przegląd** — kontrola formalna na bieżąco (⛔ błędy, ⚠️ ostrzeżenia: braki, daty, sumy źródeł, limity naboru, wkład własny, koszty administracyjne, termin naboru, limity art. 19a według daty złożenia, wkład rzeczowy/osobowy od 1.09.2026) oraz **przegląd okiem oceniającego** (8 punktów + 5 najpoważniejszych słabości, formalne na górze). Punkty etapów **[kontrola]** i **[przeglad]** zaznaczają się same.
+- **Dokumenty** — wzory urzędowe z danymi wniosku: oferta (zał. 1 do Dz.U. 2018 poz. 2057), uproszczona oferta (zał. 1 do Dz.U. 2018 poz. 2055), sprawozdanie (zał. 5 do 2057), uproszczone sprawozdanie (zał. 2 do 2055), zestawienie budżetu — DOCX, wydruk / PDF, zapis w dokumentach sprawy.
 
 ## 13. CRM kancelarii
 

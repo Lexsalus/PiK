@@ -66,15 +66,17 @@ crm/                      CRM kancelarii
   tresci-strony.js        Treści strony (edycja i publikacja)
   prawo.js                📜 Prawo, przepisy w sprawie, analiza umowy w zgłoszeniu, klauzule UOKiK, UODO
   pisma.js                pisma z szablonów, Ustawienia → Pisma i szablony
-  granty.js               💶 Dotacje (panel serwisu dotacji/)
+  granty.js               💶 Dotacje (panel serwisu dotacji/: zgłoszenia, źródła, podgląd, treści, publikacja)
+  nabory.js               Dotacje → Nabory (KE, NIW-CRSO) i Fundatorzy
+  wniosek.js              karta sprawy → Wniosek o dofinansowanie (budżet NBP, kontrola, przegląd, wzory urzędowe)
   logi.js                 📜 Logi (publikacje, logowania, konfiguracja, sprawy, pełny dziennik)
   podglad.js, pomoc.js    podgląd panelu oczami roli, podpowiedzi
 dotacje/                  serwis dotacji (raport dla firm, zgłoszenia DOT do CRM; dawniej repo Lexsalus/Grants) — opis w dotacje/README.md
 adam/                     czat Adam (adam.js, wiedza.json)
-prawo/                    dane generowane codziennie (API Sejmu, kursy NBP, orzeczenia SAOS, klauzule UOKiK, decyzje UODO);
+prawo/                    dane generowane codziennie (API Sejmu, kursy NBP, orzeczenia SAOS, klauzule UOKiK, decyzje UODO, nabory KE i NIW-CRSO, stan stron fundatorów);
                           obserwowane.json — lista ustaw (edytowana w CRM); log/ — dziennik ostatniej synchronizacji
 icons/                    ikony aplikacji CRM
-supabase/                 schema.sql, migrations/ (002–019), functions/ (konta), test/ — testy bazy 186/186, e2e 172/172
+supabase/                 schema.sql, migrations/ (002–021), functions/ (konta), test/ — testy bazy 199/199, e2e 191/191
 tools/                    prawo_sync.py (synchronizacja), bump.py (wersja), build_seo.py (SEO), test/ (testy synchronizacji)
 docs/                     dokumentacja: STAN (stan i zasady — zacznij tutaj), PLAN, INSTRUKCJA, CRM, SUPABASE, CHANGELOG
 .github/                  publikacja na GitHub Pages + codzienna synchronizacja prawa (ok. 6:17)

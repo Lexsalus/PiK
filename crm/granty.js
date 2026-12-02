@@ -27,14 +27,16 @@ async function load(force){
   try{await engine()}catch(e){G.err=e.message}
   try{const r=await sb.from('grants_content').select('data,published_at').eq('id',1).maybeSingle();if(r.error)throw r.error;G.pub=r.data?.data||null;G.pubAt=r.data?.published_at||null;G.brak=false}
   catch(e){G.brak=true;G.pub=null}
-  if(!G.pub){try{const [p,s]=await Promise.all(['programy','settings'].map(n=>fetch(GR_BASE+'data/'+n+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)));if(Array.isArray(p))G.pub={programy:p,settings:s||{},zPliku:true}}catch(e){}}
+  if(!G.pub){try{const [p,s,f]=await Promise.all(['programy','settings','fundatorzy'].map(n=>fetch(GR_BASE+'data/'+n+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)));if(Array.isArray(p))G.pub={programy:p,settings:s||{},fundatorzy:Array.isArray(f)?f:[],zPliku:true}}catch(e){}}
+  else if(!Array.isArray(G.pub.fundatorzy)){try{const f=await fetch(GR_BASE+'data/fundatorzy.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);G.pub.fundatorzyPlik=Array.isArray(f)?f:[]}catch(e){G.pub.fundatorzyPlik=[]}}
   G.draft=ls.get();G.loaded=true;setPub('dotacje',!G.brak&&(dirty()||!!G.pub?.zPliku));
 }
-const D=()=>G.draft||G.pub||{programy:[],settings:{}};
+const pubF=()=>Array.isArray(G.pub?.fundatorzy)?G.pub.fundatorzy:(G.pub?.fundatorzyPlik||[]);   // katalog fundatorów: opublikowany albo z pliku
+const D=()=>{const d=G.draft||G.pub||{programy:[],settings:{}};return Array.isArray(d.fundatorzy)?d:{...d,fundatorzy:pubF()}};
 window.grPubCheck=async()=>{await load();if(G.brak)return;if(dirty())pubNotice('dotacje',true);else if(G.pub?.zPliku)pubNotice('dotacje',true,'Katalog dotacji nie był jeszcze publikowany do bazy (serwis używa plików dotacje/data) — otwórz Dotacje → Publikacja i kliknij „Opublikuj”.')};
-const edit=()=>{if(!G.draft)G.draft=structuredClone({programy:D().programy,settings:D().settings});return G.draft};
+const edit=()=>{if(!G.draft)G.draft=structuredClone({programy:D().programy,settings:D().settings,fundatorzy:D().fundatorzy});if(!Array.isArray(G.draft.fundatorzy))G.draft.fundatorzy=structuredClone(pubF());return G.draft};
 const saveD=()=>{ls.set(G.draft);setPub('dotacje',dirty()||!!G.pub?.zPliku);if(dirty())pubNotice('dotacje',true);rerender()};
-const dirty=()=>!!G.draft&&!sameJ({programy:G.draft.programy,settings:G.draft.settings},{programy:G.pub?.programy||[],settings:G.pub?.settings||{}});
+const dirty=()=>!!G.draft&&!sameJ({programy:G.draft.programy,settings:G.draft.settings,fundatorzy:G.draft.fundatorzy||pubF()},{programy:G.pub?.programy||[],settings:G.pub?.settings||{},fundatorzy:pubF()});
 const PL=k=>window.GRANTY?.LABELS.pl[k]||k,regionPL=k=>window.GRANTY?.REGIONS[k]?.[0]||k;
 const ml=o=>!o?'':typeof o==='string'?o:(o.pl||o.en||o.uk||'');
 const zl=n=>(+n||0).toLocaleString('pl-PL')+' zł',amount=p=>p.kwotaMin?`${zl(p.kwotaMin)} – ${zl(p.kwotaMax)}`:`do ${zl(p.kwotaMax)}`;
@@ -49,11 +51,11 @@ window.menuItems=menuItems=function(){const m=origMenu();if(!gAccess())return m;
 
 ROUTES.dotacje=sub=>{
   need(gAccess(),'Serwis dotacji obsługują Administrator i osoby z uprawnieniem „Nowe sprawy”.');
-  const tabs=GR_TABS.filter(([k])=>k==='zgloszenia'?can('new_cases'):k==='podglad'?true:isAdmin());
+  const tabs=GR_TABS.filter(([k])=>k==='zgloszenia'?can('new_cases'):['podglad','nabory','fundatorzy'].includes(k)?true:isAdmin());
   sub=tabs.some(t=>t[0]===sub)?sub:tabs[0][0];curSub=sub;
   if(!G.loaded){load().then(()=>location.hash.startsWith('#/dotacje')&&rerender());}
   const head=`<div class="ph"><div><h1>💶 Dotacje</h1><p>Serwis <a href="${GR_BASE}" target="_blank" rel="noopener">${esc(D().settings?.siteName||'Granty')} ↗</a> — wstępny raport finansowania dla klienta${dirty()?' · <span class="badge b-warn">nieopublikowane zmiany</span>':''}</p></div></div>`;
-  const P0=G.pub||{},Dd=G.draft,dd={zrodla:!!Dd&&!sameJ(Dd.programy,P0.programy||[]),strona:!!Dd&&!sameJ(Dd.settings,P0.settings||{}),publikacja:dirty()||!!P0.zPliku};
+  const P0=G.pub||{},Dd=G.draft,dd={zrodla:!!Dd&&!sameJ(Dd.programy,P0.programy||[]),strona:!!Dd&&!sameJ(Dd.settings,P0.settings||{}),fundatorzy:!!Dd&&!sameJ(Dd.fundatorzy||pubF(),pubF()),publikacja:dirty()||!!P0.zPliku};
   const tb=groupTabs(tabs,GR_GROUPS,sub,k=>'#/dotacje/'+k,k=>dd[k]?'<span class="tdot" data-tip="Do opublikowania"></span>':'');
   if(!G.loaded&&sub!=='zgloszenia')return head+tb+'<div class="empty">Wczytywanie…</div>';
   return head+tb+(G.err&&sub!=='zgloszenia'?`<div class="note" style="margin-bottom:12px">⚠️ ${esc(G.err)}</div>`:'')+VIEW[sub]();
@@ -189,8 +191,9 @@ window.grPublish=()=>{const d=D();if(!confirm(`Opublikować serwis dotacji (${d.
   const P0=G.pub||{programy:[],settings:{}},nm=p=>ml(p.nazwa)||p.id,old=new Map((P0.programy||[]).map(p=>[p.id,p])),nw=new Map(d.programy.map(p=>[p.id,p]));
   const add=d.programy.filter(p=>!old.has(p.id)).map(nm),del=(P0.programy||[]).filter(p=>!nw.has(p.id)).map(nm),chg=d.programy.filter(p=>old.has(p.id)&&!sameJ(old.get(p.id),p)).map(nm);
   const st=Object.keys({...(P0.settings||{}),...(d.settings||{})}).filter(k=>!sameJ((P0.settings||{})[k],(d.settings||{})[k]));
-  const zm=G.pub?.zPliku?'pierwsza publikacja do bazy (z plików dotacje/data)':[add.length?'Dodano: '+add.join(', '):'',del.length?'Usunięto: '+del.join(', '):'',chg.length?'Zmieniono: '+chg.join(', '):'',st.length?'Ustawienia serwisu: '+st.join(', '):''].filter(Boolean).join('\n')||'bez zmian';
-  act(async()=>{chk(await sb.rpc('grants_publish',{p_data:{programy:d.programy,settings:d.settings}}));sb.rpc('log_event',{p_action:'publikacja.zmiany',p_target:'serwis dotacji',p_details:zm}).then(()=>{},()=>{});ls.del();G.draft=null;pubNotice('dotacje',false);await load(true)},'Opublikowano serwis dotacji')};
+  const F0=new Map(pubF().map(f=>[f.id,f])),F1=new Map((d.fundatorzy||[]).map(f=>[f.id,f])),fz=[...(d.fundatorzy||[]).filter(f=>!F0.has(f.id)||!sameJ(F0.get(f.id),f)),...pubF().filter(f=>!F1.has(f.id))].map(f=>f.nazwa);
+  const zm=G.pub?.zPliku?'pierwsza publikacja do bazy (z plików dotacje/data)':[add.length?'Dodano: '+add.join(', '):'',del.length?'Usunięto: '+del.join(', '):'',chg.length?'Zmieniono: '+chg.join(', '):'',st.length?'Ustawienia serwisu: '+st.join(', '):'',fz.length?'Fundatorzy: '+fz.join(', '):''].filter(Boolean).join('\n')||'bez zmian';
+  act(async()=>{chk(await sb.rpc('grants_publish',{p_data:{programy:d.programy,settings:d.settings,fundatorzy:d.fundatorzy||[]}}));sb.rpc('log_event',{p_action:'publikacja.zmiany',p_target:'serwis dotacji',p_details:zm}).then(()=>{},()=>{});ls.del();G.draft=null;pubNotice('dotacje',false);await load(true)},'Opublikowano serwis dotacji')};
 window.grDiscard=()=>{if(!confirm('Odrzucić nieopublikowane zmiany?'))return;ls.del();G.draft=null;setPub('dotacje',!!G.pub?.zPliku);rerender()};
 
 /* --- zgłoszenie z serwisu: opis, plany, potencjał (karta zgłoszenia i Analiza sprawy) --- */
@@ -206,4 +209,6 @@ window.grantLead=d=>{
 const origAn=CTAB.analiza;
 CTAB.analiza=c=>origAn(c)+(c.leadData?.dotacje?grantLead(c.leadData.dotacje):'');
 engine().catch(()=>{});   // etykiety w kartach zgłoszeń DOT (Nowe sprawy)
+/* API dla modułów zakładek Dotacji (crm/nabory.js: Nabory, Fundatorzy) */
+window.GR={G,D,edit,saveD,load,dirty,VIEW,TABS:GR_TABS,GROUPS:GR_GROUPS,TIER,ml,zl,amount,PL,regionPL,cbx,BASE:GR_BASE};
 })();

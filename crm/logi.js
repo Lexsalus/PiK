@@ -13,7 +13,7 @@ Object.assign(TAB_TIPS,{publikacje:'Publikacje treści strony i serwisu dotacji:
 const LG_OR={
   publikacje:'action.eq.strona.publikacja,action.eq.dotacje.publikacja,action.eq.publikacja.zmiany',
   logowania:'action.like.logowanie*,action.eq.wylogowanie,action.like.bezpieczenstwo.*,action.like.awaryjny*,action.like.dostep*',
-  konfiguracja:'action.like.konfiguracja.*,action.like.konto.*,action.like.uprawnien*,action.like.uzytkownik*,action.like.system.*,action.like.rola*',
+  konfiguracja:'action.like.konfiguracja.*,action.like.dotacje.*,action.like.konto.*,action.like.uprawnien*,action.like.uzytkownik*,action.like.system.*,action.like.rola*',
   sprawy:'action.like.sprawa.*,action.like.etap.*,action.like.korekta.*,action.like.dokument.*,action.like.eksport.*,action.like.pismo.*,action.like.konflikt.*,action.like.pesel*'};
 const LG={tab:'',rows:[],busy:false,q:''};
 NAV_GROUPS.find(g=>g.id==='admin')?.k.splice(1,0,'logi');
@@ -35,7 +35,7 @@ function pubRows(rows){
   return out.reverse();
 }
 const actName=a=>({'strona.publikacja':'Publikacja treści strony','dotacje.publikacja':'Publikacja serwisu dotacji','logowanie':'Logowanie','wylogowanie':'Wylogowanie','logowanie.2fa_konfiguracja':'Konfiguracja 2FA',
-  'bezpieczenstwo.2fa_wylaczone':'⚠️ 2FA wyłączone','bezpieczenstwo.2fa_wlaczone':'2FA włączone','konto.utworzenie':'Nowe konto','system.migracja':'Migracja bazy'})[a]||a;
+  'bezpieczenstwo.2fa_wylaczone':'⚠️ 2FA wyłączone','bezpieczenstwo.2fa_wlaczone':'2FA włączone','konto.utworzenie':'Nowe konto','system.migracja':'Migracja bazy','dotacje.nabor':'Nabór (Dotacje)','dotacje.blad':'Błąd pobierania naborów'})[a]||a;
 ROUTES.logi=sub=>{
   need(can('audit'),'Logi widzi osoba z uprawnieniem „Dziennik audytu”.');
   sub=LG_TABS.some(t=>t[0]===sub)?sub:'publikacje';

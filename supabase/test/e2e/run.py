@@ -20,6 +20,8 @@ async def main():
       for nm in ('klauzule','uodo'):
         if u.split('?')[0].endswith(f'/prawo/{nm}.json'): return await r.fulfill(path=HERE+f'{nm}-test.json',content_type='application/json')  # dane testowe
       if u.split('?')[0].endswith('/prawo/orzeczenia.json'): return await r.fulfill(path=HERE+'orzeczenia-test.json',content_type='application/json')  # dane testowe, nie SAOS
+      if u.split('?')[0].endswith('/prawo/nabory.json'): return await r.fulfill(path=HERE+'nabory-test.json',content_type='application/json')  # dane testowe, nie KE/NIW
+      if u.split('?')[0].endswith('/prawo/fundatorzy-stan.json'): return await r.fulfill(path=HERE+'fundatorzy-stan-test.json',content_type='application/json')
       if u.split('?')[0].endswith('/prawo/kursy.json'): return await r.fulfill(path=HERE+'kursy-test.json',content_type='application/json')  # dane testowe, nie NBP
       if 'xlsx.full.min.js' in u: return await r.fulfill(path=HERE+'node_modules/xlsx/dist/xlsx.full.min.js',content_type='application/javascript')
       if 'rest/v1/site_content' in u:
@@ -176,9 +178,24 @@ async def main():
     ok(await pg.locator('.gtabs a[href="#/dotacje/zrodla"] .tdot').count()==1 and await pg.locator('.gtabs a[href="#/dotacje/publikacja"] .tdot').count()==1 and await pg.locator('#side a.nav[href="#/dotacje"] .pubdot').count()==1,'Dotacje: zielone kropki w podzakładkach i w menu')
     await nav('#/dotacje/podglad'); await pg.wait_for_timeout(800); await pg.fill('#gpO','Mam stolarnię i chcę kupić maszyny'); await pg.wait_for_timeout(500)
     v=await T('#gpOut'); ok('Test — grant na stolarnie' in v and 'Plan A' in v and 'słowa-klucze: stolar' in v,'Dotacje → Podgląd raportu: szkic z punktacją i powodem')
+    # --- Nabory i Fundatorzy (migracja 021)
+    await nav('#/dotacje/nabory'); await pg.wait_for_timeout(1500); v=await T('#view')
+    ok('Testowy nabór CERV' in v and 'Komisja Europejska: 2' in v and 'nowy' in v and await pg.evaluate("GR.GROUPS.some(g=>g.l==='Rynek'&&g.k.includes('nabory'))"),'Dotacje → Nabory: lista z KE i NIW-CRSO, grupa zakładek „Rynek”')
+    await pg.click('#view tr:has-text("Testowe wsparcie kaskadowe") button:has-text("Odrzuć")'); await pg.wait_for_timeout(1200)
+    ok(len(sqlx("select 1 from public.grant_calls where id='ke:fstp:999' and status='odrzucony'"))==1 and 'Testowe wsparcie kaskadowe' not in await T('#view'),'Nabory: „Odrzuć” zapisane w bazie (grant_calls), znika z „Do przejrzenia”')
+    await pg.click('#view tr:has-text("Testowy nabór CERV") button:has-text("Do katalogu")'); await pg.wait_for_timeout(1200)
+    ok(await pg.locator('#mform [name=nazwa_pl]').input_value()=='Testowy nabór CERV dla organizacji' and await pg.locator('#mform [name=zrodlo]').input_value()=='https://example.org/cerv','Nabory: „Do katalogu” tworzy źródło w szkicu z linkiem i terminem')
+    await pg.click('#mform .mfoot button:not(.pri)'); await pg.wait_for_timeout(300)
+    ok(len(sqlx("select 1 from public.grant_calls where id='ke:TEST-CERV-2027-01' and status='dodany'"))==1,'Nabory: decyzja „dodany” zapisana w bazie')
+    await nav('#/dotacje/fundatorzy'); await pg.wait_for_timeout(1000); v=await T('#view')
+    ok('Narodowy Instytut Wolności' in v and 'zmiana' in v and 'nie działa' in v,'Dotacje → Fundatorzy: katalog z pliku i stan stron (działa / zmiana / nie działa)')
+    await pg.click('text=+ Dodaj fundatora'); await pg.wait_for_timeout(400); await pg.fill('#mform [name=nazwa]','Fundacja Testowa'); await pg.fill('#mform [name=url]','https://example.org/'); await pg.fill('#mform [name=opis_en]','Test foundation')
+    await pg.click('#mform .mfoot button.pri'); await pg.wait_for_timeout(500)
+    ok('Fundacja Testowa' in await T('#view') and await pg.locator('.gtabs a[href="#/dotacje/fundatorzy"] .tdot').count()==1,'Fundatorzy: nowy fundator w szkicu (zielona kropka)')
     await nav('#/dotacje/strona'); await pg.wait_for_timeout(600); await pg.fill('[data-gs="siteName"]','Granty Test'); await pg.press('[data-gs="siteName"]','Tab'); await pg.wait_for_timeout(300)
     await nav('#/dotacje/publikacja'); await pg.wait_for_timeout(600); await pg.click('text=🚀 Opublikuj na stronie'); await pg.wait_for_timeout(1500)
-    pub=sqlx("select data->'settings'->>'siteName' n, jsonb_array_length(data->'programy') k from public.grants_content")
+    pub=sqlx("select data->'settings'->>'siteName' n, jsonb_array_length(data->'programy') k, jsonb_array_length(data->'fundatorzy') f from public.grants_content")
+    ok(pub and pub[0]['f']>=30,'Publikacja zawiera katalog fundatorów')
     ok(pub and pub[0]['n']=='Granty Test' and pub[0]['k']>=2 and 'bez zmian' in await T('#view'),'Dotacje: publikacja do bazy (grants_content), szkic wyczyszczony')
     await nav('#/logi/publikacje'); await pg.wait_for_timeout(1200); lg=await T('#view'); ok('Logi' in await T('#side') and 'Dotacje' in lg and ('pierwsza publikacja do bazy' in lg or 'Dodano: Test — grant na stolarnie' in lg),'Logi → Publikacje: kto, kiedy, co się zmieniło')
     await nav('#/logi/logowania'); await pg.wait_for_timeout(1000); ok('Logowanie' in await T('#view'),'Logi → Logowania i bezpieczeństwo')

@@ -17,6 +17,9 @@ Wyjście:  prawo/akty.json        — stan obserwowanych i uchylonych aktów, te
           prawo/klauzule.json    — rejestr klauzul niedozwolonych UOKiK (zanonimizowany, zamknięty — pobierany raz na 30 dni, z wznawianiem)
           prawo/uodo.json        — najnowsze decyzje Prezesa UODO (orzeczenia.uodo.gov.pl, publiczne API)
           prawo/kursy.json       — miesięczne kursy NBP (CHF, EUR: średni z tabeli A, kupno/sprzedaż z tabeli C) do symulacji kredytów walutowych
+          prawo/nabory.json      — otwarte i zapowiedziane nabory: Komisja Europejska (Funding & Tenders) i NIW-CRSO (CRM → Dotacje → Nabory)
+          prawo/nabory-nowe.json — nowe nabory i zmiany terminów z ostatniego przebiegu (powiadomienie w CRM, migracja 021)
+          prawo/fundatorzy-stan.json — raz na 30 dni: czy strony fundatorów z katalogu działają i czy się zmieniły
           prawo/stan.json        — kiedy i z jakim skutkiem działała synchronizacja
           prawo/log/sync-log.txt — dziennik ostatniego przebiegu
 
@@ -52,6 +55,9 @@ ORZ_DOMYSLNE = {   # zapytania do wyszukiwarki SAOS dla kategorii spraw (można 
     'PLN': ['WIBOR kredyt'], 'RST': ['postępowanie restrukturyzacyjne układ'], 'ROD': ['alimenty'],
     'CIV': ['przedawnienie roszczenia konsument'], 'INNE': ['niedozwolone postanowienie umowne']}
 UA = 'PiK-prawo-sync/1.0 (+https://lexsalus.github.io/PiK/)'
+EC_SEARCH = 'https://api.tech.ec.europa.eu/search-api/prod/rest/search'
+NIW = 'https://niw.gov.pl'
+NABORY_LIMIT_S = int(os.environ.get('NABORY_LIMIT_S', '300'))
 PARSER = 5  # wersja parsera tekstów — zmiana wymusza ponowne pobranie artykułów
 PAUSE = float(os.environ.get('PRAWO_PAUSE', '0.25'))  # odstęp między zapytaniami — nie obciążamy serwerów Sejmu
 TODAY = dt.date.today()
@@ -815,6 +821,241 @@ def sync_uodo():
     log(f'✓ decyzje UODO: {len(out)}')
 
 
+# ---------------------------------------------------------------- nabory: Komisja Europejska i NIW-CRSO
+EC_PROG = {'HORIZON': 'Horyzont Europa', 'CREA': 'Kreatywna Europa', 'LIFE': 'LIFE', 'ERASMUS': 'Erasmus+', 'CERV': 'CERV (Obywatele, Równość, Prawa i Wartości)',
+           'DIGITAL': 'Cyfrowa Europa', 'EU4H': 'EU4Health', 'SMP': 'Program Jednolitego Rynku', 'CEF': 'Instrument „Łącząc Europę”', 'EDF': 'Europejski Fundusz Obronny',
+           'AMIF': 'AMIF (migracja i azyl)', 'ISF': 'Fundusz Bezpieczeństwa Wewnętrznego', 'BMVI': 'BMVI (zarządzanie granicami)', 'EMFAF': 'EFMRA (morze i rybactwo)',
+           'I3': 'Inwestycje międzyregionalne w innowacje (I3)', 'RFCS': 'Fundusz Badawczy Węgla i Stali', 'UCPM': 'Unijny Mechanizm Ochrony Ludności', 'JUST': 'Sprawiedliwość',
+           'ESF': 'EFS+', 'EUAF': 'Zwalczanie nadużyć finansowych', 'PERI': 'Pericles', 'SOCPL': 'Dialog społeczny', 'AGRIP': 'Promocja produktów rolnych',
+           'EIC': 'Europejska Rada ds. Innowacji', 'ERC': 'Europejska Rada ds. Badań Naukowych', 'MSCA': 'Działania Marie Skłodowskiej-Curie', 'EUROSTARS': 'Eurostars',
+           'IMREG': 'Interreg', 'INNOVFUND': 'Fundusz Innowacyjny', 'RENEWFM': 'Mechanizm finansowania OZE', 'ECCC': 'Cyberbezpieczeństwo (ECCC)', 'EUBA': 'EU Bodies'}
+
+
+def ec_page(page, size, types):
+    """Wyszukiwarka Funding & Tenders (publiczne API portalu): tematy otwarte i zapowiedziane."""
+    q = {'bool': {'must': [{'terms': {'type': list(types)}}, {'terms': {'status': ['31094501', '31094502']}}]}}
+    b = 'pik' + str(int(time.time() * 1000))
+    parts = ''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="blob"\r\nContent-Type: application/json\r\n\r\n{json.dumps(v)}\r\n'
+                    for k, v in (('query', q), ('languages', ['en']), ('sort', {'field': 'sortStatus', 'order': 'ASC'})))
+    body = (parts + f'--{b}--\r\n').encode()
+    url = f'{EC_SEARCH}?apiKey=SEDIA&text=***&pageSize={size}&pageNumber={page}'
+    last = None
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, data=body, method='POST', headers={'Content-Type': 'multipart/form-data; boundary=' + b, 'User-Agent': UA, 'Accept': 'application/json'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.loads(r.read().decode('utf-8', 'replace'))
+            time.sleep(PAUSE)
+            return data
+        except Exception as e:
+            last = e
+            time.sleep(2 * (i + 1))
+    raise last
+
+
+def first(m, k, d=''):
+    v = m.get(k)
+    return (v[0] if isinstance(v, list) and v else v) or d
+
+
+def ec_item(r):
+    m = r.get('metadata') or {}
+    typ = first(m, 'type')
+    ident = first(m, 'identifier') or first(m, 'ccm2Id') or r.get('reference', '')
+    terms = sorted(x[:10] for x in (m.get('deadlineDate') or []) if x)
+    future = [x for x in terms if x >= TODAY.isoformat()]
+    if terms and not future:
+        return None                       # wszystkie terminy minęły (status w portalu bywa nieaktualny)
+    pref = re.split(r'[-_]', ident)[0].upper() if ident else ''
+    title = first(m, 'title') or r.get('summary') or ident
+    prog = EC_PROG.get(pref, '')
+    if typ == '8':
+        prog = 'Wsparcie kaskadowe (FSTP)' + (f' — {first(m, "projectAcronym")}' if first(m, 'projectAcronym') else '')
+        title = first(m, 'callTitle') or title
+    out = {'id': 'ke:' + (f"fstp:{first(m, 'ccm2Id')}" if typ == '8' and first(m, 'ccm2Id') else ident), 'zr': 'KE', 't': re.sub(r'\s+', ' ', str(title)).strip()[:300], 'p': prog or pref,
+           'kod': ident[:80], 'termin': future[0] if future else '', 'start': first(m, 'startDate')[:10],
+           'st': 'planowany' if first(m, 'status') == '31094501' else 'otwarty', 'url': first(m, 'url') or r.get('url', '')}
+    if typ == '8' and first(m, 'budget'):
+        try:
+            out['budzet'] = int(float(first(m, 'budget')))
+        except ValueError:
+            pass
+    return out
+
+
+def sync_nabory_ke():
+    out, t0, size = [], time.time(), 100
+    for types in (('1',), ('8',)):
+        page, tot = 1, None
+        while True:
+            d = ec_page(page, size, types)
+            tot = tot or d.get('totalResults') or 0
+            for r in d.get('results') or []:
+                x = ec_item(r)
+                if x:
+                    out.append(x)
+            if page * size >= tot or not d.get('results') or time.time() - t0 > NABORY_LIMIT_S:
+                break
+            page += 1
+    uniq = {x['id']: x for x in out}
+    if not uniq:
+        raise RuntimeError('KE: pusta odpowiedź')
+    return list(uniq.values())
+
+
+NIW_PROG = {'proo': 'PROO', 'nowefio': 'NOWEFIO', 'fio': 'FIO', 'korpus-solidarnosci': 'Korpus Solidarności', 'moc-malych-spolecznosci': 'Moc Małych Społeczności',
+            'fundusz-mlodziezowy': 'Fundusz Młodzieżowy', 'uniwersytety-ludowe': 'Uniwersytety Ludowe', 'organizacje-poradnicze': 'Rządowy Program Wsparcia Organizacji Poradniczych',
+            'polski-inkubator-rzemiosla': 'Polski Inkubator Rzemiosła', 'program-wsparcia-harcerstwa': 'Program Wsparcia Harcerstwa', 'mds': 'Międzynarodowe Domy Spotkań',
+            'inicjatywa-pamiec-pogranicza': 'Inicjatywa Pamięć Pogranicza'}
+MIES = {'stycznia': 1, 'lutego': 2, 'marca': 3, 'kwietnia': 4, 'maja': 5, 'czerwca': 6, 'lipca': 7, 'sierpnia': 8, 'września': 9, 'października': 10, 'listopada': 11, 'grudnia': 12}
+
+
+def daty_pl(text):
+    """Daty z tekstu ogłoszenia: „15 stycznia 2027”, „15.01.2027”, „2027-01-15”."""
+    out = []
+    for d, m, y in re.findall(r'\b(\d{1,2})\s+(' + '|'.join(MIES) + r')\s+(20\d\d)', text):
+        out.append((int(y), MIES[m], int(d)))
+    for d, m, y in re.findall(r'\b(\d{1,2})\.(\d{1,2})\.(20\d\d)\b', text):
+        out.append((int(y), int(m), int(d)))
+    for y, m, d in re.findall(r'\b(20\d\d)-(\d\d)-(\d\d)\b', text):
+        out.append((int(y), int(m), int(d)))
+    res = []
+    for y, m, d in out:
+        try:
+            res.append(dt.date(y, m, d).isoformat())
+        except ValueError:
+            pass
+    return sorted(set(res))
+
+
+def niw_item(pg):
+    link = pg.get('link') or ''
+    path = urllib.parse.urlparse(link).path.strip('/').split('/')
+    rok = next((int(x) for seg in path for x in re.findall(r'edycja-(20\d\d)', seg)), None)
+    ivy = next((x for x in path if re.match(r'ivy-20\d\d', x)), None)
+    if not rok and ivy:
+        rok = int(ivy[4:8])
+    if not rok or rok < TODAY.year:
+        return None
+    prog_slug = path[1] if len(path) > 1 and path[0] == 'nasze-programy' else (path[1] if ivy and len(path) > 1 else path[0])
+    prog = NIW_PROG.get(prog_slug, prog_slug.replace('-', ' ').capitalize())
+    prio = next((x for x in path if x.startswith('priorytet-')), '')
+    tekst = html_to_text((pg.get('content') or {}).get('rendered', ''))
+    tekst = re.sub(r'\[/?vc_[^\]]*\]', ' ', tekst)
+    # termin składania: zdania o naborze / składaniu wniosków (bez zdań o realizacji, kosztach, rejestracji); koniec zakresu = termin
+    zdania = re.split(r'(?<=[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ0-9])', re.sub(r'\s+', ' ', tekst))
+    if any(re.search(r'(?i)zakończył się nabór|nabór (wniosków )?(został )?zakończony|nabór wniosków zakończył się', z) for z in zdania):
+        return None
+    ok_z = [z for z in zdania if re.search(r'(?i)nabór|nabor|składani|można składać|przyjmowan', z) and not re.search(r'(?i)realizacj|wykorzyst|kwalifikowaln|rejestracji|webinar', z)]
+    daty = daty_pl(' '.join(ok_z))
+    przyszle = [x for x in daty if x >= TODAY.isoformat()]
+    swieze = (pg.get('modified') or '')[:10] >= (TODAY - dt.timedelta(days=60)).isoformat()
+    if not przyszle and rok <= TODAY.year and (daty or not swieze):
+        return None                       # nabór zakończony albo stare ogłoszenie
+    t = f'{prog} {rok}' + (f' — Priorytet {prio[10:]}' if prio else '') + ' — nabór wniosków'
+    return {'id': 'niw:' + '/'.join(path), 'zr': 'NIW', 't': t, 'p': prog, 'termin': przyszle[-1] if przyszle else '',
+            'st': 'otwarty' if przyszle else 'do sprawdzenia', 'url': link, 'zm_strony': (pg.get('modified') or '')[:10],
+            'uwaga': 'termin odczytany automatycznie z ogłoszenia — sprawdź w regulaminie' if przyszle else 'brak daty w ogłoszeniu — sprawdź na stronie'}
+
+
+def sync_nabory_niw():
+    rows = jget(f'{NIW}/wp-json/wp/v2/pages?slug=nabor-wnioskow&per_page=100&_fields=link,modified,content')
+    out = [x for x in (niw_item(p) for p in rows if isinstance(p, dict)) if x]
+    return out
+
+
+def sync_nabory():
+    old = load('nabory.json', {})
+    prev = {x['id']: x for x in old.get('nabory', [])}
+    zrodla, wszystkie = dict(old.get('zrodla') or {}), []
+    for kod, fn in (('ke', sync_nabory_ke), ('niw', sync_nabory_niw)):
+        try:
+            lst = fn()
+            zrodla[kod] = {'ok': True, 'n': len(lst), 'pobrano': TODAY.isoformat()}
+            wszystkie += lst
+        except Exception as e:
+            log(f'✗ nabory {kod}: {e!r}')
+            zrodla[kod] = {**(zrodla.get(kod) or {}), 'ok': False, 'blad': str(e)[:200]}
+            wszystkie += [x for x in prev.values() if x.get('zr', '').lower() == kod]   # poprzednie dane zostają
+    nowe, zmiany = [], []
+    for x in wszystkie:
+        p = prev.get(x['id'])
+        x['od'] = p.get('od', TODAY.isoformat()) if p else TODAY.isoformat()
+        if not p and old.get('nabory') is not None:
+            nowe.append(x)
+        elif p and p.get('termin') and x.get('termin') and p['termin'] != x['termin']:
+            x['zmiana'] = {'bylo': p['termin'], 'data': TODAY.isoformat()}
+            zmiany.append(x)
+        elif p and p.get('zmiana'):
+            x['zmiana'] = p['zmiana']
+    wszystkie.sort(key=lambda x: (x.get('termin') or '9999', x['t']))
+    save('nabory.json', {'_info': 'Otwarte i zapowiedziane nabory: Komisja Europejska (Funding & Tenders, publiczne API portalu) i NIW-CRSO (strony „Nabór wniosków”). '
+                         'Pola: id, zr (źródło), t (tytuł), p (program), termin (najbliższy termin składania), st (status), url, od (pierwsze wykrycie), zmiana (poprzedni termin).',
+                         'pobrano': TODAY.isoformat(), 'zrodla': zrodla, 'nabory': wszystkie})
+    mini = lambda x: {k: x.get(k) for k in ('id', 'zr', 't', 'termin')}
+    save('nabory-nowe.json', {'data': TODAY.isoformat(), 'nowe': [mini(x) for x in nowe][:200],
+                              'zmiany': [{**mini(x), 'bylo': x['zmiana']['bylo']} for x in zmiany][:200]})
+    log(f"✓ nabory: {len(wszystkie)} (KE {zrodla.get('ke', {}).get('n', '—')}, NIW {zrodla.get('niw', {}).get('n', '—')}), nowe {len(nowe)}, zmiany terminów {len(zmiany)}")
+
+
+# ---------------------------------------------------------------- fundatorzy: czy strony działają i czy się zmieniły
+def fundatorzy_lista():
+    """Katalog fundatorów: opublikowany w CRM (grants_content, klucz publiczny), a gdy go nie ma — dotacje/data/fundatorzy.json."""
+    lista = []
+    try:
+        with open(os.path.join(ROOT, 'dotacje', 'assets', 'common.js'), encoding='utf-8') as f:
+            src = f.read()
+        url = re.search(r"url:'(https://[a-z0-9]+\.supabase\.co)'", src).group(1)
+        key = re.search(r"key:'(sb_publishable_[A-Za-z0-9_\-]+)'", src).group(1)
+        req = urllib.request.Request(f'{url}/rest/v1/grants_content?id=eq.1&select=data', headers={'apikey': key, 'Accept': 'application/json', 'User-Agent': UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = (json.loads(r.read().decode()) or [{}])[0].get('data') or {}
+        lista = d.get('fundatorzy') or []
+    except Exception as e:
+        log(f'  fundatorzy: lista z CRM niedostępna ({e!r}) — używam pliku')
+    if not lista:
+        try:
+            with open(os.path.join(ROOT, 'dotacje', 'data', 'fundatorzy.json'), encoding='utf-8') as f:
+                lista = json.load(f)
+        except Exception:
+            lista = []
+    return [x for x in lista if isinstance(x, dict) and x.get('id')]
+
+
+def sync_fundatorzy():
+    import hashlib
+    old = load('fundatorzy-stan.json', {})
+    if old.get('pobrano', '') >= (TODAY - dt.timedelta(days=30)).isoformat() and not os.environ.get('FUNDATORZY_TERAZ'):
+        log(f"✓ fundatorzy: sprawdzeni {old['pobrano']} (co 30 dni)")
+        return
+    stan, prev = {}, old.get('stan') or {}
+    for f in fundatorzy_lista():
+        for pole in ('programy', 'url'):
+            u = f.get(pole)
+            if not u or not u.startswith('https://'):
+                continue
+            key = f"{f['id']}:{pole}"
+            p = prev.get(key) or {}
+            try:
+                req = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 ' + UA, 'Accept': 'text/html,*/*'})
+                with urllib.request.urlopen(req, timeout=40) as r:
+                    kod, body = r.status, r.read(600000).decode('utf-8', 'replace')
+                txt = re.sub(r'\s+', ' ', html_to_text(re.sub(r'(?is)<(script|style|nav|header|footer)[^>]*>.*?</\1>', ' ', body)))
+                h = hashlib.sha1(re.sub(r'\d', '', txt).encode()).hexdigest()[:16]
+                zm = p.get('zmiana')
+                if p.get('hash') and p['hash'] != h:
+                    zm = TODAY.isoformat()
+                stan[key] = {'ok': True, 'kod': kod, 'hash': h, 'zmiana': zm}
+            except urllib.error.HTTPError as e:
+                stan[key] = {'ok': False, 'kod': e.code, 'hash': p.get('hash'), 'zmiana': p.get('zmiana')}
+            except Exception as e:
+                stan[key] = {'ok': False, 'kod': 0, 'blad': str(e)[:120], 'hash': p.get('hash'), 'zmiana': p.get('zmiana')}
+            time.sleep(PAUSE)
+    save('fundatorzy-stan.json', {'_info': 'Stan stron fundatorów z katalogu (CRM → Dotacje → Fundatorzy): ok, kod HTTP, skrót treści, data ostatniej wykrytej zmiany.',
+                                  'pobrano': TODAY.isoformat(), 'stan': stan})
+    log(f"✓ fundatorzy: {sum(1 for x in stan.values() if x['ok'])}/{len(stan)} stron działa, zmienione: {sum(1 for x in stan.values() if x.get('zmiana') == TODAY.isoformat())}")
+
+
 # ---------------------------------------------------------------- lista ustaw z CRM
 RE_ID = re.compile(r'^[a-z0-9_]{1,20}$')
 RE_ELI = re.compile(r'^(DU|MP)/\d{4}/\d{1,5}$')
@@ -898,7 +1139,7 @@ def main():
     stan['lista'] = zrodlo
     res = {}
     t0 = time.time()
-    for name, fn in [('akty', lambda: sync_akty(cfg)), ('projekty', lambda: sync_projekty(cfg)), ('odsetki', sync_odsetki), ('kursy', sync_kursy), ('orzecznictwo', lambda: sync_orzeczenia(cfg)), ('uodo', sync_uodo), ('klauzule', sync_klauzule)]:
+    for name, fn in [('akty', lambda: sync_akty(cfg)), ('projekty', lambda: sync_projekty(cfg)), ('odsetki', sync_odsetki), ('kursy', sync_kursy), ('orzecznictwo', lambda: sync_orzeczenia(cfg)), ('uodo', sync_uodo), ('klauzule', sync_klauzule), ('nabory', sync_nabory), ('fundatorzy', sync_fundatorzy)]:
         try:
             r = fn()
             res[name] = 'ok'

@@ -104,9 +104,17 @@ Do decyzji właściciela:
 - 📜 Prawo → grupa **Urzędy** (pomarańczowa): Klauzule UOKiK (wyszukiwarka, porównanie zapisu umowy), Decyzje UODO, KNF · ZUS · KIS · UOKiK (wyszukiwarki). W analizie umowy w zgłoszeniu: podobne wpisy rejestru klauzul.
 - Długie listy (Sprawy, Nowe sprawy, Dotacje → Zgłoszenia, Dziennik audytu) pokazują się porcjami z przyciskiem „Pokaż więcej”. Dziennik audytu wczytuje się z bazy dopiero po otwarciu zakładki (po 200 wpisów, „Wczytaj starsze”, „Odśwież”).
 
+## Dotacje: drogi ustawowe, wniosek w sprawie, nabory (v1.42–1.44)
+
+- Raport klienta: warunki źródeł (✓ / ✗ / ?) z cytatem z regulaminu, drogi ustawowe dla organizacji i grup (art. 19a w brzmieniu od 1.09.2026, 19b–19h, 12, 13), dopasowani fundatorzy; pola „potrzebne dofinansowanie” i „czas realizacji” (`dotacje/assets/engine.js` 1.1).
+- Źródła finansowania → edycja: link do regulaminu, termin naboru, warunki z regulaminu (cytat, link, obowiązkowy, test automatyczny).
+- Karta sprawy dotacyjnej → **Wniosek** (`crm/wniosek.js`, migracja 020): budżet z kursem NBP, kontrola formalna, przegląd, wzory urzędowe DOCX; punkty etapów [kontrola] i [przeglad].
+- Dotacje → grupa **Rynek** (zielona): **Nabory** (KE, NIW-CRSO; decyzje w `grant_calls`) i **Fundatorzy** (stan stron co 30 dni) — `crm/nabory.js`, migracja 021.
+- Pisma: znaczniki tabel w szablonach (`|` komórki, `|!` nagłówek) i podtytułów (`## `).
+
 ## Dotacje, pisma, filtr zgłoszeń (v1.32–1.33)
 
-- Menu → grupa **Dotacje** (pomarańczowa) → 💶 Dotacje; zakładki w grupach: **Klienci** (Zgłoszenia) · **Katalog** (Źródła finansowania, Podgląd raportu) · **Serwis** (Treści i ustawienia, Publikacja).
+- Menu → grupa **Dotacje** (pomarańczowa) → 💶 Dotacje; zakładki w grupach: **Klienci** (Zgłoszenia) · **Katalog** (Źródła finansowania, Podgląd raportu) · **Rynek** (Nabory, Fundatorzy) · **Serwis** (Treści i ustawienia, Publikacja).
 - Nowe sprawy: filtr kategorii (`#/nowe/DOT`), karta zgłoszenia z serwisu dotacji pokazuje wstępny raport.
 - Karta sprawy → Dokumenty → 📝 Pismo z szablonu; Ustawienia → Pisma i szablony.
 

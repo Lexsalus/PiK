@@ -67,4 +67,20 @@ res.append(ok(jg['sygn']=='I C 1/20' and jg['sad']=='Sąd Okręgowy w Warszawie'
 pg='''<table class="results"><tbody><tr data-click="wyszukiwanie.php?details=7456#details" data-url="x" class="result_item"> <td>7766</td> <td>2019-01-30</td> <td>XVII AmC 7/18</td> <td>Sąd Okręgowy w Warszawie</td> <td>[powód zanonimizowany]</td> <td>[pozwany zanonimizowany]</td> <td>"Sklep zastrzega sobie prawo wprowadzania jednostronnych zmian &quot;regulaminu&quot;"</td> <td>2021-05-28</td> <td>INNE USŁUGI</td> </tr></tbody></table>'''
 kl=P.parse_klauzule(pg)
 res.append(ok(kl==[[7766,'2019-01-30','XVII AmC 7/18','Sąd Okręgowy w Warszawie','Sklep zastrzega sobie prawo wprowadzania jednostronnych zmian "regulaminu','2021-05-28','INNE USŁUGI',7456]],f'klauzule UOKiK: wiersz rejestru {kl}'))
+import datetime as _dt
+P.TODAY=_dt.date(2026,12,2)
+dd=P.daty_pl('Nabór trwa od 1 grudnia 2026 r. do 15.01.2027 r.; wyniki 2027-03-31. Błędna data 31.02.2027.')
+res.append(ok(dd==['2026-12-01','2027-01-15','2027-03-31'],f'nabory: daty z tekstu (słownie, z kropkami, ISO; błędne pominięte) {dd}'))
+ec=P.ec_item({'metadata':{'type':['1'],'identifier':['CERV-2027-CITIZENS-01'],'title':['Citizens  engagement'],'deadlineDate':['2026-11-01T00:00:00.000+0000','2027-03-05T00:00:00.000+0000'],'status':['31094502'],'url':['https://ec.europa.eu/x'],'startDate':['2026-10-01T00:00:00.000+0000']}})
+ec8=P.ec_item({'metadata':{'type':['8'],'identifier':['HORIZON-X'],'ccm2Id':['123'],'callTitle':['Open call for SMEs'],'deadlineDate':['2027-01-10T00:00:00.000+0000'],'status':['31094501'],'budget':['500000'],'projectAcronym':['ABC']}})
+old=P.ec_item({'metadata':{'type':['1'],'identifier':['LIFE-OLD'],'deadlineDate':['2026-01-01T00:00:00.000+0000'],'status':['31094502']}})
+res.append(ok(ec['id']=='ke:CERV-2027-CITIZENS-01' and ec['termin']=='2027-03-05' and ec['p'].startswith('CERV') and ec['t']=='Citizens engagement' and ec8['id']=='ke:fstp:123' and ec8['st']=='planowany' and ec8['budzet']==500000 and 'ABC' in ec8['p'] and old is None,
+  'nabory KE: temat (najbliższy przyszły termin, program), wsparcie kaskadowe (osobny identyfikator, budżet), minione pominięte'))
+mk=lambda link,txt,mod='2026-11-30':{'link':link,'modified':mod,'content':{'rendered':'<p>'+txt+'</p>'}}
+n1=P.niw_item(mk('https://niw.gov.pl/nasze-programy/proo/edycja-2027/priorytet-1a/nabor-wnioskow/','Wnioski można składać od 1 grudnia 2026 r. do 16 grudnia 2026 r. do godz. 16:00. Realizacja zadania do 31 grudnia 2027 r.'))
+n2=P.niw_item(mk('https://niw.gov.pl/nasze-programy/proo/edycja-2026/priorytet-5/nabor-wnioskow/','30 listopada 2026 roku o godz. 14:00 zakończył się nabór wniosków.'))
+n3=P.niw_item(mk('https://niw.gov.pl/nasze-programy/nowefio/edycja-2025/nabor-wnioskow/','Nabór od 1 marca 2025.'))
+n4=P.niw_item(mk('https://niw.gov.pl/nasze-programy/nowefio/edycja-2027/nabor-wnioskow/','Regulamin konkursu.'))
+res.append(ok(n1 and n1['termin']=='2026-12-16' and n1['t']=='PROO 2027 — Priorytet 1a — nabór wniosków' and n2 is None and n3 is None and n4 and n4['st']=='do sprawdzenia',
+  f'nabory NIW-CRSO: termin składania (bez dat realizacji), zakończone i stare pominięte, nowa edycja bez daty „do sprawdzenia” ({n1 and n1["termin"]})'))
 print(f'WYNIK: {sum(res)}/{len(res)}'); sys.exit(0 if all(res) else 1)
