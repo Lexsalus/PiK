@@ -1,5 +1,5 @@
 /* Granty — wspólne: i18n, motyw, słowniki, silnik raportu */
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.1.0';
 /* CRM kancelarii (Lexsalus/PiK, Supabase): treści serwisu (grants_content) i zgłoszenia (leads, kategoria DOT).
    Klucz publiczny (publishable) — bezpieczny w kodzie strony; dostęp ogranicza RLS w bazie. */
 const KANCELARIA = { url:'https://eamobnucjsavahpxilrt.supabase.co', key:'sb_publishable_jwyxht3egYyB_dAPrWHkRw_68bmBctB', crm:'../crm.html#/dotacje' };
@@ -19,6 +19,11 @@ const I18N = {
     'rep.title':'Twój wstępny raport','rep.for':'Dla działalności:','rep.plan':'Plan {x}','rep.potential':'Potencjalna możliwość','rep.upto':'do {x}','rep.range':'{a} – {b}',
     'rep.total':'Łączny potencjał finansowania','rep.none':'Na podstawie opisu nie udało się dopasować ogólnodostępnych programów. Skontaktuj się z nami — specjalista sprawdzi to indywidualnie.',
     'rep.note':'Raport ma charakter poglądowy i pokazuje ogólnodostępne źródła finansowania. Kwoty są orientacyjne, a o szczegółach, warunkach i aktualnych naborach powie Ci nasz specjalista od dotacji.',
+    'in.kwota':'Ile dofinansowania potrzebujesz? (zł)','in.kwota.ph':'np. 15000','in.czas':'Czas realizacji','in.czas.any':'— nie wiem —',
+    'rep.cond':'Warunki','rep.quote':'Cytat ze źródła','rep.src':'źródło',
+    'rep.paths':'Drogi dla organizacji i grup','rep.paths.lead':'Oprócz programów dotacyjnych ustawa o działalności pożytku publicznego daje organizacjom i mieszkańcom własne ścieżki finansowania zadań publicznych:',
+    'rep.p.tak':'Pasuje','rep.p.?':'Do sprawdzenia','rep.p.nie':'Nie pasuje','rep.basis':'Podstawa',
+    'rep.funders':'Kto jeszcze finansuje podobne działania','rep.funders.lead':'Fundatorzy i instytucje, których programy warto obserwować:',
     'rep.again':'Sprawdź inną działalność','rep.cta':'Chcesz wiedzieć więcej? Zostaw kontakt — specjalista od dotacji odezwie się do Ciebie.',
     'cf.name':'Imię i nazwisko','cf.company':'Firma / organizacja','cf.email':'E-mail','cf.phone':'Telefon','cf.msg':'Wiadomość (opcjonalnie)',
     'cf.consent':'Wyrażam zgodę na kontakt w sprawie możliwości finansowania i przetwarzanie podanych danych w tym celu.',
@@ -59,6 +64,11 @@ const I18N = {
     'rep.title':'Ваш попередній звіт','rep.for':'Для діяльності:','rep.plan':'План {x}','rep.potential':'Потенційна можливість','rep.upto':'до {x}','rep.range':'{a} – {b}',
     'rep.total':'Загальний потенціал фінансування','rep.none':'За описом не вдалося підібрати загальнодоступні програми. Зв’яжіться з нами — спеціаліст перевірить індивідуально.',
     'rep.note':'Звіт має оглядовий характер і показує загальнодоступні джерела фінансування. Суми орієнтовні, а про деталі, умови й актуальні набори розповість наш спеціаліст із грантів.',
+    'in.kwota':'Скільки фінансування потрібно? (зл)','in.kwota.ph':'напр. 15000','in.czas':'Тривалість','in.czas.any':'— не знаю —',
+    'rep.cond':'Умови','rep.quote':'Цитата з джерела','rep.src':'джерело',
+    'rep.paths':'Шляхи для організацій і груп','rep.paths.lead':'Окрім грантових програм, закон про діяльність суспільної користі дає організаціям і мешканцям власні шляхи фінансування публічних завдань:',
+    'rep.p.tak':'Підходить','rep.p.?':'Потрібно перевірити','rep.p.nie':'Не підходить','rep.basis':'Підстава',
+    'rep.funders':'Хто ще фінансує подібну діяльність','rep.funders.lead':'Фундатори та установи, програми яких варто відстежувати:',
     'rep.again':'Перевірити іншу діяльність','rep.cta':'Хочете дізнатися більше? Залиште контакт — спеціаліст із грантів зв’яжеться з вами.',
     'cf.name':'Ім’я та прізвище','cf.company':'Компанія / організація','cf.email':'E-mail','cf.phone':'Телефон','cf.msg':'Повідомлення (необов’язково)',
     'cf.consent':'Погоджуюся на контакт щодо можливостей фінансування та обробку наданих даних із цією метою.',
@@ -98,6 +108,11 @@ const I18N = {
     'rep.title':'Your preliminary report','rep.for':'For:','rep.plan':'Plan {x}','rep.potential':'Potential opportunity','rep.upto':'up to {x}','rep.range':'{a} – {b}',
     'rep.total':'Total funding potential','rep.none':'We could not match any generally available programmes to this description. Contact us — a specialist will check individually.',
     'rep.note':'This report is indicative and shows generally available funding sources. Amounts are approximate; our grant specialist will tell you about details, conditions and current calls.',
+    'in.kwota':'How much funding do you need? (PLN)','in.kwota.ph':'e.g. 15000','in.czas':'Duration','in.czas.any':'— not sure —',
+    'rep.cond':'Conditions','rep.quote':'Quote from the source','rep.src':'source',
+    'rep.paths':'Routes for organisations and groups','rep.paths.lead':'Besides grant programmes, the Public Benefit Act gives organisations and residents their own routes to funding public tasks:',
+    'rep.p.tak':'Fits','rep.p.?':'To check','rep.p.nie':'Does not fit','rep.basis':'Legal basis',
+    'rep.funders':'Who else funds similar work','rep.funders.lead':'Funders and institutions whose programmes are worth following:',
     'rep.again':'Check another activity','rep.cta':'Want to know more? Leave your contact — our grant specialist will get in touch.',
     'cf.name':'Full name','cf.company':'Company / organisation','cf.email':'E-mail','cf.phone':'Phone','cf.msg':'Message (optional)',
     'cf.consent':'I agree to be contacted about funding options and to the processing of the data provided for this purpose.',
@@ -127,7 +142,7 @@ const I18N = {
 
 
 /* słowniki i silnik raportu: assets/engine.js (wspólny ze CRM kancelarii) */
-const {FORMS, GOALS, REGIONS, analyseInput, scoreProgram, buildReport} = GRANTY;
+const {FORMS, GOALS, CZAS, REGIONS, analyseInput, scoreProgram, buildReport} = GRANTY;
 for(const l in GRANTY.LABELS) Object.assign(I18N[l], GRANTY.LABELS[l]);
 const LANGS = ['pl','uk','en'];
 const LIDX = {pl:0,uk:1,en:2};

@@ -2,6 +2,9 @@
 
 Format: [SemVer](https://semver.org/lang/pl/) — `MAJOR.MINOR.PATCH`. Każda wysyłka (push) = podbicie wersji.
 
+## [1.42.0] — 2026-12-02
+- Dotacje: drogi ustawowe dla organizacji i grup (mały grant art. 19a w brzmieniu od 1.09.2026, inicjatywa lokalna, art. 12, konkurs), warunki źródeł „spełnia / nie spełnia / do potwierdzenia” z cytatem z regulaminu, kwota i czas realizacji w formularzu klienta
+
 ## [1.41.8] — 2026-11-12
 - Treści strony: dopisane w bazie 4 tłumaczenia UK/EN kafelka i menu „Dotacje” (brakowały w opublikowanej wersji); dokumentacja: liczniki testów i migracji
 

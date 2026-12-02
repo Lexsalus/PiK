@@ -69,12 +69,32 @@ VIEW.zrodla=()=>{
   return `<div class="card"><h3>Źródła finansowania (${P.length}) <button class="btn sm pri" onclick="grEdit()">+ Dodaj źródło</button></h3>
     ${P.length?`<div class="tw"><table><tr><th>Plan</th><th>Źródło</th><th>Potencjał</th><th>Dla kogo</th><th>Waga</th><th></th></tr>${P.map(p=>`<tr style="${p.aktywny===false?'opacity:.5':''}">
       <td><span class="badge" style="background:${TIER[p.tier||'A'][1]}22;color:${TIER[p.tier||'A'][1]}">${p.tier||'A'}</span></td>
-      <td><a href="#" onclick="event.preventDefault();grEdit('${esc(p.id)}')"><b>${esc(ml(p.nazwa))}</b></a><div class="mut small">${(p.cele||[]).map(g=>esc(PL('g.'+g))).join(', ')}${(p.regiony||[]).length?' · '+p.regiony.map(regionPL).join(', '):''}</div></td>
+      <td><a href="#" onclick="event.preventDefault();grEdit('${esc(p.id)}')"><b>${esc(ml(p.nazwa))}</b></a><div class="mut small">${(p.cele||[]).map(g=>esc(PL('g.'+g))).join(', ')}${(p.regiony||[]).length?' · '+p.regiony.map(regionPL).join(', '):''}${(p.warunki||[]).length?` · 📋 ${p.warunki.length} warunk${p.warunki.length===1?'':'i'}`:''}${p.termin?` · ⏳ do ${esc(p.termin)}${p.termin<new Date().toISOString().slice(0,10)?' <span class="badge b-warn">minął</span>':''}`:''}${p.zrodlo?` · <a href="${esc(p.zrodlo)}" target="_blank" rel="noopener">regulamin ↗</a>`:''}</div></td>
       <td class="small" style="white-space:nowrap">${amount(p)}</td><td class="small">${(p.formy||[]).map(f=>esc(PL('f.'+f))).join(', ')||'—'}</td><td>${p.waga??''}</td>
       <td style="white-space:nowrap"><button class="btn sm" onclick="grToggle('${esc(p.id)}')">${p.aktywny===false?'Włącz':'Wyłącz'}</button> <button class="btn sm del" onclick="grDel('${esc(p.id)}')">Usuń</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Brak źródeł.</div>'}
     <p class="hint">Raport pokazuje najlepiej dopasowane źródło z każdego planu (A, B, opcjonalnie C). Punkty: waga × 2 + zgodne cele (do 2 × 15) + słowa-klucze w opisie (do 3 × 12). Zmiany trafiają do szkicu — na stronę po publikacji.</p></div>`;
 };
 const cbx=(name,keys,label,sel,radio)=>`<div style="display:flex;flex-wrap:wrap;gap:6px 14px">${keys.map(k=>`<label class="chk"><input type="${radio?'radio':'checkbox'}" name="${name}" value="${esc(k)}" ${(sel||[]).includes(k)?'checked':''}>${esc(label(k))}</label>`).join('')}</div>`;
+/* warunki w podglądzie i zgłoszeniu: ✓ / ✗ / ? */
+const ST_I={tak:'✓',nie:'✗','?':'?',czesc:'≈'},ST_B={tak:'b-good',nie:'b-bad','?':'b-warn',czesc:'b-warn'};
+const wName=w=>!w?'':w.t?(typeof w.t==='string'?w.t:(w.t.pl||'')):({forma:'Forma prawna',region:'Województwo',kwota:'Kwota dofinansowania'}[w.k]||w.k);
+const condList=W=>(W||[]).length?`<div class="small" style="margin-top:6px;display:grid;gap:2px">${W.map(w=>`<div><span class="badge ${ST_B[w.st]}" style="min-width:20px;text-align:center">${ST_I[w.st]}</span> ${esc(wName(w))}${w.obow?' <span class="mut">(obow.)</span>':''}${w.cytat?` <span class="mut" title="${esc(w.cytat)}">📄</span>`:''}</div>`).join('')}</div>`:'';
+/* warunki źródła: wiersze w oknie edycji */
+const W_POLE={'':'— bez testu (do potwierdzenia) —',forma:'forma prawna należy do',region:'województwo należy do',kwota:'kwota (zł)',czas:'czas realizacji (mies.)'};
+function wRow(w){w=w||{};const te=w.test||{},t=typeof w.t==='string'?w.t:(w.t?.pl||'');
+  return `<div class="wrow" style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;display:grid;gap:6px;grid-template-columns:1fr auto">
+    <input class="f" data-w="t" value="${esc(t)}" placeholder="Warunek, np. „Wkład własny min. 15%”"><button type="button" class="btn sm del" onclick="this.closest('.wrow').remove()">Usuń</button>
+    <textarea class="f" data-w="cytat" rows="2" placeholder="Cytat z regulaminu (dosłownie)" style="grid-column:1/-1">${esc(w.cytat||'')}</textarea>
+    <input class="f" data-w="zrodlo" value="${esc(w.zrodlo||'')}" placeholder="Link do dokumentu (opcjonalnie — domyślnie link źródła)" style="grid-column:1/-1">
+    <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chk"><input type="checkbox" data-w="obow" ${w.obow?'checked':''}> obowiązkowy</label>
+      <span class="mut small">Test:</span><select class="f" data-w="pole" style="width:auto">${Object.entries(W_POLE).map(([k,l])=>`<option value="${k}" ${(te.pole||'')===k?'selected':''}>${l}</option>`).join('')}</select>
+      <select class="f" data-w="op" style="width:auto"><option value="max" ${te.op!=='min'?'selected':''}>najwyżej</option><option value="min" ${te.op==='min'?'selected':''}>co najmniej</option></select>
+      <input class="f" data-w="val" style="width:200px" value="${esc(Array.isArray(te.val)?te.val.join(','):te.val??'')}" placeholder="np. 20000 albo ngo,grupa albo MZ,MA"></div></div>`}
+window.grWAdd=()=>$('#grW').insertAdjacentHTML('beforeend',wRow());
+function wRead(){return [...document.querySelectorAll('#grW .wrow')].map(r=>{const g=k=>r.querySelector(`[data-w="${k}"]`);const t=g('t').value.trim();if(!t)return null;
+  const w={t:{pl:t},obow:g('obow').checked};const c=g('cytat').value.trim(),z=g('zrodlo').value.trim();if(c)w.cytat=c;if(z)w.zrodlo=z;
+  const pole=g('pole').value,raw=g('val').value.trim();if(pole&&raw){w.test={pole,op:g('op').value,val:['forma','region'].includes(pole)?raw.split(',').map(x=>x.trim()).filter(Boolean):+raw.replace(/\s/g,'')}}
+  if(!w.obow)delete w.obow;return w}).filter(Boolean)}
 window.grEdit=id=>{
   const E=window.GRANTY;if(!E)return toast('Brak silnika raportu — sprawdź połączenie z serwisem dotacji',true);
   const p=id?D().programy.find(x=>x.id===id):{tier:'A',nazwa:{},opis:{},formy:['firma'],cele:['rozwoj'],regiony:[],slowa:'',waga:5,aktywny:true};
@@ -92,36 +112,49 @@ window.grEdit=id=>{
     <div class="full fl">Cele${cbx('cele',E.GOALS,k=>PL('g.'+k),p.cele)}</div>
     <label class="full">Słowa-klucze branży (rdzenie, po przecinku)<textarea class="f" name="slowa" rows="2" placeholder="np. drewn, meb, stolar">${esc(p.slowa||'')}</textarea></label>
     <div class="full fl">Województwa (puste = cała Polska)${cbx('regiony',Object.keys(E.REGIONS),regionPL,p.regiony)}</div>
+    <label class="full">Regulamin / strona naboru (link)<input class="f" type="url" name="zrodlo" value="${esc(p.zrodlo||'')}" placeholder="https://…"></label>
+    <label>Termin naboru (do)<input class="f" type="date" name="termin" value="${esc(p.termin||'')}"></label><div></div>
+    <div class="full fl"><div style="display:flex;justify-content:space-between;align-items:center"><span>Warunki z regulaminu <span class="mut small">— klient widzi: ✓ spełnia · ✗ nie spełnia · ? do potwierdzenia</span></span><button type="button" class="btn sm" onclick="grWAdd()">+ Warunek</button></div>
+      <div id="grW">${(p.warunki||[]).map(wRow).join('')}</div>
+      <p class="hint">Forma prawna, województwo i kwota sprawdzają się same z pól powyżej. Tu dopisz pozostałe warunki: treść (krótko, dla klienta), cytat z regulaminu i link. „Test” pozwala ocenić warunek automatycznie; bez testu klient widzi „do potwierdzenia”. Warunek obowiązkowy, który nie jest spełniony, usuwa źródło z raportu.</p></div>
     <label class="chk full"><input type="checkbox" name="aktywny" ${p.aktywny!==false?'checked':''}> Aktywne</label></div>`,{wide:true,onOk:v=>{
       const sel=n=>[...document.querySelectorAll(`#mform [name="${n}"]:checked`)].map(x=>x.value);
       const pick=pre=>Object.fromEntries(['pl','uk','en'].map(l=>[l,(v[pre+'_'+l]||'').trim()]).filter(([,x])=>x));
       if(!(v.nazwa_pl||'').trim())throw new Error('Podaj nazwę');if(!(+v.kwotaMax>0))throw new Error('Podaj kwotę „do”');
-      const n={tier:sel('tier')[0]||'A',nazwa:pick('nazwa'),opis:pick('opis'),kwotaMin:+v.kwotaMin||0,kwotaMax:+v.kwotaMax||0,formy:sel('formy'),cele:sel('cele'),regiony:sel('regiony'),slowa:(v.slowa||'').trim(),waga:v.waga===''?5:Math.max(0,Math.min(10,+v.waga)),aktywny:!!document.querySelector('#mform [name=aktywny]').checked};
+      const n={tier:sel('tier')[0]||'A',nazwa:pick('nazwa'),opis:pick('opis'),kwotaMin:+v.kwotaMin||0,kwotaMax:+v.kwotaMax||0,formy:sel('formy'),cele:sel('cele'),regiony:sel('regiony'),slowa:(v.slowa||'').trim(),waga:v.waga===''?5:Math.max(0,Math.min(10,+v.waga)),aktywny:!!document.querySelector('#mform [name=aktywny]').checked,
+        zrodlo:(v.zrodlo||'').trim(),termin:v.termin||'',warunki:wRead()};
+      if(n.zrodlo&&!/^https?:\/\//.test(n.zrodlo))throw new Error('Link do regulaminu musi zaczynać się od https://');
+      ['zrodlo','termin'].forEach(k=>{if(!n[k])delete n[k]});if(!n.warunki.length)delete n.warunki;
       const d=edit();if(id)Object.assign(d.programy.find(x=>x.id===id),n);else d.programy.push({id:'p'+Date.now().toString(36),...n});saveD();toast('Zapisano w szkicu — opublikuj, by zmiana była na stronie')}});
 };
 window.grToggle=id=>{const p=edit().programy.find(x=>x.id===id);p.aktywny=p.aktywny===false;saveD()};
 window.grDel=id=>{const d=edit(),p=d.programy.find(x=>x.id===id);if(!confirm(`Usunąć „${ml(p.nazwa)}”?`))return;d.programy=d.programy.filter(x=>x.id!==id);saveD()};
 
-let PV={opis:'',forma:'',cele:[],region:''};
+let PV={opis:'',forma:'',cele:[],region:'',kwota:'',czas:''};
 VIEW.podglad=()=>{
   const E=window.GRANTY;if(!E)return '<div class="empty">Brak silnika raportu.</div>';
   return `<div class="card"><h3>Podgląd raportu (szkic)</h3><div class="form">
     <label class="full">Czym zajmuje się klient?<textarea class="f" id="gpO" rows="3" placeholder="np. mam firmę produkującą wyroby z drewna, chcę kupić nowe maszyny…">${esc(PV.opis)}</textarea></label>
     <label>Kim jest<select class="f" id="gpF"><option value="">— rozpoznaj z opisu —</option>${E.FORMS.map(k=>`<option value="${k}" ${PV.forma===k?'selected':''}>${esc(PL('f.'+k))}</option>`).join('')}</select></label>
     <label>Województwo<select class="f" id="gpR"><option value="">— dowolnie —</option>${Object.keys(E.REGIONS).map(k=>`<option value="${k}" ${PV.region===k?'selected':''}>${esc(regionPL(k))}</option>`).join('')}</select></label>
+    <label>Potrzebne dofinansowanie (zł)<input class="f" type="number" id="gpK" min="0" step="1000" value="${esc(PV.kwota)}"></label>
+    <label>Czas realizacji<select class="f" id="gpT"><option value="">— nie wiem —</option>${E.CZAS.map(k=>`<option value="${k}" ${PV.czas===k?'selected':''}>${esc(PL('c.'+k))}</option>`).join('')}</select></label>
     <div class="full fl">Cele (puste = rozpoznaj z opisu)${cbx('gpC',E.GOALS,k=>PL('g.'+k),PV.cele)}</div></div>
     <div id="gpOut" style="margin-top:14px"></div></div>`;
 };
 VIEW.podglad.after=()=>{
-  const run=()=>{if(!window.GRANTY||!$('#gpO'))return;PV={opis:$('#gpO').value.trim(),forma:$('#gpF').value,region:$('#gpR').value,cele:[...document.querySelectorAll('[name=gpC]:checked')].map(x=>x.value)};
+  const run=()=>{if(!window.GRANTY||!$('#gpO'))return;PV={opis:$('#gpO').value.trim(),forma:$('#gpF').value,region:$('#gpR').value,kwota:$('#gpK').value,czas:$('#gpT').value,cele:[...document.querySelectorAll('[name=gpC]:checked')].map(x=>x.value)};
     if(PV.opis.length<3){$('#gpOut').innerHTML='<div class="empty">Wpisz opis działalności.</div>';return}
-    const r=GRANTY.buildReport(D().programy,PV,{planC:!!D().settings?.planC});
+    const S0=D().settings||{},r=GRANTY.buildReport(D().programy,PV,{planC:!!S0.planC,sciezki:S0.sciezki!==false,fundatorzy:S0.fundatorzyRaport===false?[]:(D().fundatorzy||[])});
     const why=x=>[x.hits.length?'słowa-klucze: '+x.hits.join(', '):'',x.goals.length?'cele: '+x.goals.map(g=>PL('g.'+g)).join(', '):'','waga '+x.w].filter(Boolean).join(' · ');
     $('#gpOut').innerHTML=`<p class="small mut">Rozpoznano: <b>${esc(PL('f.'+r.a.forma))}</b> · cele: <b>${r.a.cele.map(g=>esc(PL('g.'+g))).join(', ')}</b></p>
-      ${r.plans.length?`<div class="grid g3" style="gap:10px;margin:10px 0">${r.plans.map(x=>`<div class="card" style="border-top:3px solid ${TIER[x.tier][1]};margin:0"><div class="mut small">Plan ${x.tier}</div><b style="font-size:1.15rem">${amount(x.p)}</b><div style="margin-top:4px"><b>${esc(ml(x.p.nazwa))}</b></div><div class="small mut">${esc(ml(x.p.opis))}</div></div>`).join('')}</div>
+      ${r.plans.length?`<div class="grid g3" style="gap:10px;margin:10px 0">${r.plans.map(x=>`<div class="card" style="border-top:3px solid ${TIER[x.tier][1]};margin:0"><div class="mut small">Plan ${x.tier}</div><b style="font-size:1.15rem">${amount(x.p)}</b><div style="margin-top:4px"><b>${esc(ml(x.p.nazwa))}</b></div><div class="small mut">${esc(ml(x.p.opis))}</div>${condList(x.warunki)}</div>`).join('')}</div>
       <div class="card" style="background:var(--bg2)">Łączny potencjał finansowania: <b>do ${zl(r.total)}</b></div>`:'<div class="empty">Brak dopasowanych źródeł — klient zobaczy prośbę o kontakt.</div>'}
-      <div class="tw" style="margin-top:12px"><table><tr><th>Plan</th><th>Źródło i powód</th><th>Punkty</th></tr>${r.all.map(x=>`<tr><td>${x.p.tier||'A'}</td><td>${esc(ml(x.p.nazwa))}<div class="mut small">${esc(why(x))}</div></td><td><b>${x.s}</b></td></tr>`).join('')}</table></div>`};
-  ['gpO','gpF','gpR'].forEach(id=>$('#'+id)?.addEventListener('input',run));document.querySelectorAll('[name=gpC]').forEach(x=>x.addEventListener('change',run));run();
+      <div class="tw" style="margin-top:12px"><table><tr><th>Plan</th><th>Źródło i powód</th><th>Punkty</th></tr>${r.all.map(x=>`<tr><td>${x.p.tier||'A'}</td><td>${esc(ml(x.p.nazwa))}<div class="mut small">${esc(why(x))}</div></td><td><b>${x.s}</b></td></tr>`).join('')}</table></div>
+      ${r.odrzucone.length?`<details style="margin-top:10px"><summary class="mut small" style="cursor:pointer">Odrzucone przez warunek obowiązkowy (${r.odrzucone.length})</summary><ul class="small" style="margin:6px 0 0 18px">${r.odrzucone.map(x=>{const w=x.warunki.find(w=>w.k===x.odrz);return `<li>${esc(ml(x.p.nazwa))} — <span class="mut">${esc(wName(w))}: nie spełnia</span></li>`}).join('')}</ul></details>`:''}
+      ${r.sciezki.length?`<h4 style="margin:14px 0 6px">Drogi ustawowe dla organizacji i grup</h4><div class="grid g2" style="gap:8px">${r.sciezki.map(p=>`<div class="card" style="margin:0;border-left:3px solid ${p.st==='tak'?'var(--good)':p.st==='nie'?'var(--line)':'var(--warn)'}"><b>${esc(p.t.pl)}</b> <span class="badge ${ST_B[p.st]}">${ST_I[p.st]} ${p.st==='tak'?'pasuje':p.st==='nie'?'nie pasuje':'do sprawdzenia'}</span><div class="small mut" style="margin-top:4px">${esc(GRANTY.WHY.pl[p.why]||'')} · ${esc(p.b)}</div></div>`).join('')}</div>`:''}
+      ${r.fundatorzy.length?`<p class="small" style="margin-top:12px">Fundatorzy w raporcie: ${r.fundatorzy.map(f=>esc(f.nazwa)).join(', ')}</p>`:''}`};
+  ['gpO','gpF','gpR','gpK','gpT'].forEach(id=>$('#'+id)?.addEventListener('input',run));document.querySelectorAll('[name=gpC]').forEach(x=>x.addEventListener('change',run));run();
 };
 
 VIEW.strona=()=>{
@@ -132,7 +165,9 @@ VIEW.strona=()=>{
     <label>Domyślny język<select class="f" data-gs="defaultLang">${L.map(x=>`<option value="${x}" ${x===(S.defaultLang||'pl')?'selected':''}>${LN[x]}</option>`).join('')}</select></label>
     <label>Domyślny motyw<select class="f" data-gs="defaultTheme"><option value="light" ${S.defaultTheme!=='dark'?'selected':''}>Dzień</option><option value="dark" ${S.defaultTheme==='dark'?'selected':''}>Noc</option></select></label>
     ${f('timerSec','Czas licznika (sekundy)',S.timerSec??270,'number','min="5" max="900"')}
-    <label class="chk full"><input type="checkbox" data-gs="planC" ${S.planC?'checked':''}> Pokazuj Plan C (pożyczki, ulgi)</label></div></div>
+    <label class="chk full"><input type="checkbox" data-gs="planC" ${S.planC?'checked':''}> Pokazuj Plan C (pożyczki, ulgi)</label>
+    <label class="chk full"><input type="checkbox" data-gs="sciezki" ${S.sciezki!==false?'checked':''}> Pokazuj organizacjom i grupom drogi ustawowe (mały grant art. 19a, inicjatywa lokalna, art. 12, konkurs)</label>
+    <label class="chk full"><input type="checkbox" data-gs="fundatorzyRaport" ${S.fundatorzyRaport!==false?'checked':''}> Pokazuj w raporcie dopasowanych fundatorów (z zakładki Fundatorzy)</label></div></div>
   <div class="card"><h3>Teksty strony <span class="mut small">puste = tekst domyślny</span></h3><div class="form">${mlf('heroTitle','Nagłówek')}${mlf('heroLead','Podtytuł',2)}${mlf('about','„O nas”',4)}</div></div>
   <div class="card"><h3>Kontakt na stronie</h3><div class="form">${f('contact.email','E-mail',C.email,'email')}${f('contact.phone','Telefon',C.phone)}${f('contact.address','Adres',C.address)}</div>
     <p class="hint">Zgłoszenia z formularza trafiają do CRM (Dotacje → Zgłoszenia i Nowe sprawy, kategoria „Dotacje i granty”). Gdy baza jest niedostępna, strona otwiera program pocztowy klienta z wiadomością na ten e-mail.</p></div>`;
@@ -163,9 +198,10 @@ window.grantLead=d=>{
   if(!d)return '';const reg=d.region&&(window.GRANTY?.REGIONS[d.region]?.[0]||d.region);
   return `<div class="card" style="margin-top:10px;background:var(--bg2)"><b>💶 Wstępny raport dotacji</b>
     <div class="small" style="margin-top:6px">„${esc(d.opis||'')}”</div>
-    <div class="small mut" style="margin-top:4px">${esc(PL('f.'+d.forma))}${d.forma_wpisana?'':' (rozpoznane z opisu)'} · cele: ${(d.cele||[]).map(g=>esc(PL('g.'+g))).join(', ')}${reg?' · '+esc(reg):''}</div>
-    ${(d.plany||[]).length?`<div class="tw" style="margin-top:8px"><table><tr><th>Plan</th><th>Źródło</th><th>Kwota</th></tr>${d.plany.map(p=>`<tr><td><span class="badge" style="background:${(TIER[p.plan]||TIER.A)[1]}22;color:${(TIER[p.plan]||TIER.A)[1]}">${esc(p.plan)}</span></td><td>${esc(p.nazwa)}</td><td style="white-space:nowrap">${p.od?zl(p.od)+' – ':'do '}${zl(p.do)}</td></tr>`).join('')}</table></div>`:'<div class="small mut">Brak dopasowanych źródeł — do indywidualnej oceny.</div>'}
-    <div style="margin-top:6px">Łączny potencjał: <b>do ${zl(d.laczne)}</b></div></div>`;
+    <div class="small mut" style="margin-top:4px">${esc(PL('f.'+d.forma))}${d.forma_wpisana?'':' (rozpoznane z opisu)'} · cele: ${(d.cele||[]).map(g=>esc(PL('g.'+g))).join(', ')}${reg?' · '+esc(reg):''}${d.kwota?' · potrzeba: '+zl(d.kwota):''}${d.czas?' · czas: '+esc(PL('c.'+d.czas)):''}</div>
+    ${(d.plany||[]).length?`<div class="tw" style="margin-top:8px"><table><tr><th>Plan</th><th>Źródło</th><th>Kwota</th></tr>${d.plany.map(p=>`<tr><td><span class="badge" style="background:${(TIER[p.plan]||TIER.A)[1]}22;color:${(TIER[p.plan]||TIER.A)[1]}">${esc(p.plan)}</span></td><td>${esc(p.nazwa)}${(p.warunki||[]).length?`<div class="small mut">${p.warunki.map(w=>`${ST_I[w.st]||'?'} ${esc(wName(w))}`).join(' · ')}</div>`:''}</td><td style="white-space:nowrap">${p.od?zl(p.od)+' – ':'do '}${zl(p.do)}</td></tr>`).join('')}</table></div>`:'<div class="small mut">Brak dopasowanych źródeł — do indywidualnej oceny.</div>'}
+    <div style="margin-top:6px">Łączny potencjał: <b>do ${zl(d.laczne)}</b></div>
+    ${(d.sciezki||[]).length?`<div class="small" style="margin-top:6px">Drogi ustawowe: ${d.sciezki.map(p=>`${ST_I[p.st]||'?'} ${esc(window.GRANTY?.PATH_TXT[p.id]?.t.pl||p.id)}`).join(' · ')}</div>`:''}</div>`;
 };
 const origAn=CTAB.analiza;
 CTAB.analiza=c=>origAn(c)+(c.leadData?.dotacje?grantLead(c.leadData.dotacje):'');

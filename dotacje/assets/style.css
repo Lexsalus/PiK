@@ -132,3 +132,12 @@ body{min-height:100vh;display:flex;flex-direction:column}
 body>main{flex:1 0 auto;width:100%;padding-bottom:40px}
 footer{flex-shrink:0;margin-top:0;padding:16px 0;background:var(--bg2);line-height:1.4}
 footer .wrap{gap:4px 16px}
+/* 3.1: warunki źródeł, ścieżki ustawowe, fundatorzy */
+.conds{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.conds ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;font-size:13px}
+.conds blockquote{margin:4px 0 2px 26px;padding:6px 10px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0}
+.conds details summary{cursor:pointer;margin-left:26px}
+.path{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--bg)}
+.path p{margin:6px 0 0}
+.path-tak{border-left:4px solid var(--ok)} .path-q{border-left:4px solid var(--warn)} .path-nie{border-left:4px solid var(--line);opacity:.75}
+.funders{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
