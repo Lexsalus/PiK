@@ -1,6 +1,6 @@
 # Stan projektu — do kontynuacji w nowej sesji
 
-Ostatnia aktualizacja: **02.12.2026**, wersja **1.44.0**. Ten plik pozwala kontynuować pracę z innego konta lub w nowej sesji bez historii rozmowy.
+Ostatnia aktualizacja: **02.12.2026**, wersja **1.44.1**. Ten plik pozwala kontynuować pracę z innego konta lub w nowej sesji bez historii rozmowy.
 
 ## Co to jest
 
@@ -11,7 +11,7 @@ Strona prawnicza **Porównaj.to** (front dla klientów) + **CRM kancelarii** (za
 | Strona dla klientów | https://lexsalus.github.io/PiK/ | działa; formularz „Co mi się należy” zapisuje zgłoszenia w bazie |
 | Treści strony | CRM → **🌐 Treści strony** (tylko Administrator; przycisk ⚙️ Panel na stronie i link w stopce prowadzą do CRM) | szkic + „Opublikuj” do bazy (`site_content`, migracja 005 — wdrożona); dopóki nic nie opublikowano, strona czyta `data.json`. `admin.html` usunięty |
 | CRM na żywo | https://lexsalus.github.io/PiK/crm.html | logowanie + 2FA, wszystkie dane i operacje przez Supabase |
-| Baza | Supabase, projekt **Porównywarka** (dawniej „Piel”) `eamobnucjsavahpxilrt`, region UE (Irlandia), PostgreSQL 17 | schemat + migracje 002–003 wdrożone 26.10.2026, 004–009 27.10.2026, 010 + funkcja `konta` 09.11.2026, 011–012 11.11.2026, 013–019 12.11.2026; 020–021 czekają na wdrożenie (SQL Editor); Administrator aktywny |
+| Baza | Supabase, projekt **Porównywarka** (dawniej „Piel”) `eamobnucjsavahpxilrt`, region UE (Irlandia), PostgreSQL 17 | schemat + migracje 002–003 wdrożone 26.10.2026, 004–009 27.10.2026, 010 + funkcja `konta` 09.11.2026, 011–012 11.11.2026, 013–019 12.11.2026, 020–021 02.12.2026; Administrator aktywny |
 | Repo | `Lexsalus/PiK` (GitHub Pages z gałęzi `main`) | |
 | Serwis dotacji | https://lexsalus.github.io/PiK/dotacje/ (folder `dotacje/`; stare repo `Lexsalus/Grants` tylko przekierowuje) | zgłoszenia do CRM (kategoria DOT), treści z bazy; panel w CRM → 💶 Dotacje |
 
@@ -112,7 +112,6 @@ Na stronie działa czat **Adam** (`adam/`, regułowy, w przeglądarce). Ilona to
 - Po wdrożeniu 008: w CRM → Treści strony kliknąć „Opublikuj”, aby strona dostała tłumaczenie nowego komunikatu o limicie zgłoszeń.
 - Pierwsze logowanie Administratora do `crm.html` i konfiguracja 2FA (jeszcze nie sprawdzone na żywo).
 - Po wdrożeniu migracji usunąć token API w Supabase (Account → Access Tokens) i plik `tok.txt` z pulpitu (oraz stare: `PiK.txt`, `crmkp.txt`, `crm_*.sql`).
-- **Wdrożyć migracje 020 i 021** (Supabase → SQL Editor → wkleić `supabase/migrations/020_wniosek_dotacji.sql`, potem `021_nabory.sql` → Run). Bez nich wniosek i decyzje o naborach zapisują się tylko w przeglądarce.
 - CRM → 💶 Dotacje → **Publikacja**: opublikować, żeby katalog fundatorów i nowe ustawienia (drogi ustawowe, fundatorzy w raporcie) trafiły do bazy. Źródła finansowania: dopisać warunki z regulaminów (cytaty) do najważniejszych źródeł.
 - CRM → Ustawienia → Pisma i szablony: uzupełnić dane kancelarii (nazwa, adres, miejscowość). CRM → 💶 Dotacje → Publikacja: pierwsza publikacja przenosi katalog z plików folderze `dotacje/` do bazy.
 - Podmienić przykładowe (fikcyjne) oferty w porównywarce na prawdziwe.

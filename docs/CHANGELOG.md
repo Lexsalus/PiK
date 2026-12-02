@@ -2,6 +2,9 @@
 
 Format: [SemVer](https://semver.org/lang/pl/) — `MAJOR.MINOR.PATCH`. Każda wysyłka (push) = podbicie wersji.
 
+## [1.44.1] — 2026-12-02
+- Migracje 020 (wniosek o dofinansowanie) i 021 (nabory) wdrożone w bazie; dokumentacja
+
 ## [1.44.0] — 2026-12-02
 - Dotacje: zakładki Nabory (Komisja Europejska, NIW-CRSO — codzienne pobieranie, „do katalogu / odrzuć”, powiadomienie zbiorcze) i Fundatorzy (katalog z opisami PL/UK/EN, sprawdzanie stron co 30 dni), fundatorzy w raporcie klienta; podpowiedzi [?] dla nowych funkcji; migracja 021
 
