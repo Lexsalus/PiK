@@ -17,7 +17,7 @@
 ✓ uchylony? DU/2002/1176 — Ustawa z dnia 27 lipca 2002 r. o szczególnych warunkach sprzedaży konsumenckiej  [uchylony]
 ✓ uchylony? DU/2000/1319 — Ustawa z dnia 15 grudnia 2000 r. o ochronie konkurencji i konsumentów. [uchylony]
 ✓ uchylony? DU/1934/502 — Rozporządzenie Prezydenta Rzeczypospolitej z dnia 27 czerwca 1934 r. Kodeks hand [uchylony]
-✓ zmiany: +3, razem 30
+✓ zmiany: +0, razem 30
   – frank: brak tekstu HTML
 ✓ projekty: kadencja 10, przejrzano 494, pasuje 13
 ✓ kursy CHF: 300 miesięcy (od 2026-10-01)
