@@ -1,15 +1,15 @@
-✓ kc       Dz.U. 1964 nr 16 poz. 93 — Ustawa z dnia 23 kwietnia 1964 r. - Kodeks cywilny. [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 795; nowelizacji: 113
-✓ kpc      Dz.U. 1964 nr 43 poz. 296 — Ustawa z dnia 17 listopada 1964 r. - Kodeks postępowania cywilnego. [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 468; nowelizacji: 357
-✓ ukk      Dz.U. 2011 nr 126 poz. 715 — Ustawa z dnia 12 maja 2011 r. o kredycie konsumenckim [akt posiada tekst jednolity] tj: Dz.U. 2025 poz. 1362; nowelizacji: 20
+⚠ kc DU/1964/93: Expecting value: line 1 column 1 (char 0)
+⚠ kpc DU/1964/296: Expecting value: line 1 column 1 (char 0)
+⚠ ukk DU/2011/715: Expecting value: line 1 column 1 (char 0)
 ✓ frank    Dz.U. 2026 poz. 985 — Ustawa z dnia 29 maja 2026 r. o szczególnych rozwiązaniach w zakresie rozpoznawania spraw  [obowiązujący] tj: —; nowelizacji: 0
 ✓ pb       Dz.U. 1997 nr 140 poz. 939 — Ustawa z dnia 29 sierpnia 1997 r. - Prawo bankowe. [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 38; nowelizacji: 197
 ✓ ukh      Dz.U. 2017 poz. 819 — Ustawa z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kre [akt posiada tekst jednolity] tj: Dz.U. 2025 poz. 720; nowelizacji: 9
-✓ upk      Dz.U. 2014 poz. 827 — Ustawa z dnia 30 maja 2014 r. o prawach konsumenta [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 1244; nowelizacji: 14
+⚠ upk DU/2014/827: Expecting value: line 1 column 1 (char 0)
 ✓ uokik    Dz.U. 2007 nr 50 poz. 331 — Ustawa z dnia 16 lutego 2007 r. o ochronie konkurencji i konsumentów [akt posiada tekst jednolity] tj: Dz.U. 2025 poz. 1714; nowelizacji: 29
 ✓ kro      Dz.U. 1964 nr 9 poz. 59 — Ustawa z dnia 25 lutego 1964 r. - Kodeks rodzinny i opiekuńczy. [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 236; nowelizacji: 39
-✓ pu       Dz.U. 2003 nr 60 poz. 535 — Ustawa z dnia 28 lutego 2003 r. Prawo upadłościowe [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 913; nowelizacji: 89
+⚠ pu DU/2003/535: Expecting value: line 1 column 1 (char 0)
 ✓ pr       Dz.U. 2015 poz. 978 — Ustawa z dnia 15 maja 2015 r. - Prawo restrukturyzacyjne [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 533; nowelizacji: 35
-✓ uksc     Dz.U. 2005 nr 167 poz. 1398 — Ustawa z dnia 28 lipca 2005 r. o kosztach sądowych w sprawach cywilnych [akt posiada tekst jednolity] tj: Dz.U. 2025 poz. 1228; nowelizacji: 89
+⚠ uksc DU/2005/1398: Expecting value: line 1 column 1 (char 0)
 ✓ utz      Dz.U. 2013 poz. 403 — Ustawa z dnia 8 marca 2013 r. o przeciwdziałaniu nadmiernym opóźnieniom w transakcjach han [akt posiada tekst jednolity] tj: Dz.U. 2023 poz. 1790; nowelizacji: 8
 ✓ rozpadw  Dz.U. 2015 poz. 1800 — Rozporządzenie Ministra Sprawiedliwości z dnia 22 października 2015 r. w sprawie opłat za  [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 215; nowelizacji: 8
 ✓ uchylony? DU/2001/1081 — Ustawa z dnia 20 lipca 2001 r. o kredycie konsumenckim. [uchylony]
@@ -19,11 +19,16 @@
 ✓ uchylony? DU/1934/502 — Rozporządzenie Prezydenta Rzeczypospolitej z dnia 27 czerwca 1934 r. Kodeks hand [uchylony]
 ✓ zmiany: +0, razem 30
   – frank: brak tekstu HTML
-✓ projekty: kadencja 10, przejrzano 494, pasuje 13
+✗ projekty: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+  ⚠ wyszukiwanie obwieszczeń 2026: Expecting value: line 1 column 1 (char 0)
+  ⚠ wyszukiwanie obwieszczeń 2025: Expecting value: line 1 column 1 (char 0)
+  ⚠ odsetki kapitalowe: brak obwieszczeń — zostawiam poprzednie
+  ⚠ odsetki opoznienie: brak obwieszczeń — zostawiam poprzednie
+  ⚠ odsetki handlowe: brak obwieszczeń — zostawiam poprzednie
 ✓ kursy CHF: 300 miesięcy (od 2026-10-01)
 ✓ kursy EUR: 300 miesięcy (od 2026-10-01)
 ✓ orzecznictwo: 151 orzeczeń w 8 kategoriach
 ✓ decyzje UODO: 40
 ✓ klauzule UOKiK: aktualne (7453 wpisów, pobrano 2026-11-11)
-✓ nabory: 513 (KE 509, NIW 4), nowe 11, zmiany terminów 0
+✓ nabory: 512 (KE 508, NIW 4), nowe 0, zmiany terminów 1
 ✓ fundatorzy: sprawdzeni 2026-12-02 (co 30 dni)
