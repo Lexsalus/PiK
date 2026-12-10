@@ -2,7 +2,7 @@
 ✓ kpc      Dz.U. 1964 nr 43 poz. 296 — Ustawa z dnia 17 listopada 1964 r. - Kodeks postępowania cywilnego. [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 468; nowelizacji: 357
 ✓ ukk      Dz.U. 2011 nr 126 poz. 715 — Ustawa z dnia 12 maja 2011 r. o kredycie konsumenckim [akt posiada tekst jednolity] tj: Dz.U. 2025 poz. 1362; nowelizacji: 20
 ✓ frank    Dz.U. 2026 poz. 985 — Ustawa z dnia 29 maja 2026 r. o szczególnych rozwiązaniach w zakresie rozpoznawania spraw  [obowiązujący] tj: —; nowelizacji: 0
-⚠ pb DU/1997/939: [Errno 104] Connection reset by peer
+✓ pb       Dz.U. 1997 nr 140 poz. 939 — Ustawa z dnia 29 sierpnia 1997 r. - Prawo bankowe. [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 38; nowelizacji: 197
 ✓ ukh      Dz.U. 2017 poz. 819 — Ustawa z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kre [akt posiada tekst jednolity] tj: Dz.U. 2025 poz. 720; nowelizacji: 9
 ✓ upk      Dz.U. 2014 poz. 827 — Ustawa z dnia 30 maja 2014 r. o prawach konsumenta [akt posiada tekst jednolity] tj: Dz.U. 2026 poz. 1244; nowelizacji: 14
 ✓ uokik    Dz.U. 2007 nr 50 poz. 331 — Ustawa z dnia 16 lutego 2007 r. o ochronie konkurencji i konsumentów [akt posiada tekst jednolity] tj: Dz.U. 2025 poz. 1714; nowelizacji: 29
@@ -19,11 +19,11 @@
 ✓ uchylony? DU/1934/502 — Rozporządzenie Prezydenta Rzeczypospolitej z dnia 27 czerwca 1934 r. Kodeks hand [uchylony]
 ✓ zmiany: +0, razem 30
   – frank: brak tekstu HTML
-✓ projekty: kadencja 10, przejrzano 486, pasuje 13
+✓ projekty: kadencja 10, przejrzano 472, pasuje 12
 ✓ kursy CHF: 300 miesięcy (od 2026-10-01)
 ✓ kursy EUR: 300 miesięcy (od 2026-10-01)
 ✓ orzecznictwo: 151 orzeczeń w 8 kategoriach
 ✓ decyzje UODO: 40
 ✓ klauzule UOKiK: aktualne (7453 wpisów, pobrano 2026-11-11)
-✓ nabory: 512 (KE 508, NIW 4), nowe 0, zmiany terminów 0
+✓ nabory: 511 (KE 507, NIW 4), nowe 0, zmiany terminów 0
 ✓ fundatorzy: sprawdzeni 2026-12-02 (co 30 dni)
