@@ -24,6 +24,6 @@
 ✓ kursy EUR: 300 miesięcy (od 2026-10-01)
 ✓ orzecznictwo: 151 orzeczeń w 8 kategoriach
 ✓ decyzje UODO: 40
-✓ klauzule UOKiK: aktualne (7453 wpisów, pobrano 2026-11-11)
-✓ nabory: 512 (KE 507, NIW 5), nowe 3, zmiany terminów 0
+✓ klauzule UOKiK: 5870 wpisów (część — dokończy następny przebieg od strony 588 z 746)
+✓ nabory: 512 (KE 507, NIW 5), nowe 1, zmiany terminów 0
 ✓ fundatorzy: sprawdzeni 2026-12-02 (co 30 dni)
