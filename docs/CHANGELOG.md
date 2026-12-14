@@ -2,6 +2,9 @@
 
 Format: [SemVer](https://semver.org/lang/pl/) — `MAJOR.MINOR.PATCH`. Każda wysyłka (push) = podbicie wersji.
 
+## [1.44.4] — 2026-12-14
+- GitHub Actions: automatyczna ponowna próba publikacji strony, gdy GitHub Pages chwilowo nie odpowiada
+
 ## [1.44.3] — 2026-12-02
 - Poprawki po audycie: hasło tymczasowe egzekwowane w bazie, limit zgłoszeń bez wyścigu, funkcje automatów bez dostępu klientów (migracja 022, wdrożona); GitHub Actions — wykrywanie zmian we wszystkich commitach, błąd przy nieudanym zapisie danych [krytyczna]
 
