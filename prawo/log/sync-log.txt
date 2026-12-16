@@ -17,14 +17,14 @@
 ✓ uchylony? DU/2002/1176 — Ustawa z dnia 27 lipca 2002 r. o szczególnych warunkach sprzedaży konsumenckiej  [uchylony]
 ✓ uchylony? DU/2000/1319 — Ustawa z dnia 15 grudnia 2000 r. o ochronie konkurencji i konsumentów. [uchylony]
 ✓ uchylony? DU/1934/502 — Rozporządzenie Prezydenta Rzeczypospolitej z dnia 27 czerwca 1934 r. Kodeks hand [uchylony]
-✓ zmiany: +1, razem 31
+✓ zmiany: +0, razem 31
   – frank: brak tekstu HTML
-✓ projekty: kadencja 10, przejrzano 474, pasuje 12
+✓ projekty: kadencja 10, przejrzano 465, pasuje 12
 ✓ kursy CHF: 300 miesięcy (od 2026-10-01)
 ✓ kursy EUR: 300 miesięcy (od 2026-10-01)
 ✓ orzecznictwo: 151 orzeczeń w 8 kategoriach
 ✓ decyzje UODO: 40
 ✓ klauzule UOKiK: aktualne (7453 wpisów, pobrano 2026-12-13)
 ✗ nabory niw: URLError(TimeoutError('timed out'))
-✓ nabory: 513 (KE 508, NIW 5), nowe 1, zmiany terminów 0
+✓ nabory: 508 (KE 503, NIW 5), nowe 0, zmiany terminów 2
 ✓ fundatorzy: sprawdzeni 2026-12-02 (co 30 dni)
