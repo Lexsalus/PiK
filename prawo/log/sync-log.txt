@@ -26,5 +26,5 @@
 ✓ decyzje UODO: 40
 ✓ klauzule UOKiK: aktualne (7453 wpisów, pobrano 2026-12-13)
 ✗ nabory niw: URLError(TimeoutError('timed out'))
-✓ nabory: 508 (KE 503, NIW 5), nowe 0, zmiany terminów 2
+✓ nabory: 512 (KE 507, NIW 5), nowe 4, zmiany terminów 0
 ✓ fundatorzy: sprawdzeni 2026-12-02 (co 30 dni)
