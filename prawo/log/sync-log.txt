@@ -20,12 +20,11 @@
 ✓ zmiany: +0, razem 31
   – frank: brak tekstu HTML
 ✓ projekty: kadencja 10, przejrzano 498, pasuje 13
-✓ odsetki handlowe: 13.75% od 2027-01-01 (M.P. 2026 poz. 1231)
 ✓ kursy CHF: 300 miesięcy (od 2026-10-01)
 ✓ kursy EUR: 300 miesięcy (od 2026-10-01)
 ✓ orzecznictwo: 151 orzeczeń w 8 kategoriach
 ✓ decyzje UODO: 40
 ✓ klauzule UOKiK: aktualne (7453 wpisów, pobrano 2026-12-13)
 ✗ nabory niw: URLError(TimeoutError('timed out'))
-✓ nabory: 537 (KE 532, NIW 5), nowe 20, zmiany terminów 1
+✓ nabory: 537 (KE 532, NIW 5), nowe 0, zmiany terminów 0
 ✓ fundatorzy: sprawdzeni 2026-12-02 (co 30 dni)
