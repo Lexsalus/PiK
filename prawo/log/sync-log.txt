@@ -19,12 +19,12 @@
 ✓ uchylony? DU/1934/502 — Rozporządzenie Prezydenta Rzeczypospolitej z dnia 27 czerwca 1934 r. Kodeks hand [uchylony]
 ✓ zmiany: +0, razem 31
   – frank: brak tekstu HTML
-✓ projekty: kadencja 10, przejrzano 478, pasuje 11
+✗ projekty: <HTTPError 503: 'Service Unavailable'>
 ✓ kursy CHF: 300 miesięcy (od 2026-10-01)
 ✓ kursy EUR: 300 miesięcy (od 2026-10-01)
 ✓ orzecznictwo: 151 orzeczeń w 8 kategoriach
 ✓ decyzje UODO: 40
 ✓ klauzule UOKiK: aktualne (7453 wpisów, pobrano 2026-12-13)
 ✗ nabory niw: URLError(TimeoutError('timed out'))
-✓ nabory: 534 (KE 529, NIW 5), nowe 0, zmiany terminów 1
-✓ fundatorzy: sprawdzeni 2026-12-02 (co 30 dni)
+✓ nabory: 534 (KE 529, NIW 5), nowe 0, zmiany terminów 0
+✓ fundatorzy: 19/31 stron działa, zmienione: 15
